@@ -1,8 +1,9 @@
 import classNames from 'classnames'
 import { Heart } from 'lucide-react'
 
-import type { Post } from '../../api/posts'
 import { useFavorites } from '../../store/favorites'
+
+import type { Post } from '../../api/posts'
 
 import styles from './FavoriteButton.module.scss'
 
@@ -10,7 +11,10 @@ interface FavoriteButtonProps {
   post: Post
 }
 
-/** Toggles a post in the favorites store and reflects its saved state. */
+/**
+ * Adds or removes the passed post from favorites. The heart and pressed state follow
+ * the saved value in the favorites store.
+ */
 export function FavoriteButton({ post }: FavoriteButtonProps) {
   const { id: postId, title } = post
   const saved = useFavorites((state) =>

@@ -1,9 +1,9 @@
-import type { Ref } from 'react'
-
-import type { Post } from '../../api/posts'
 import { PostListSkeleton } from '../LoadingSkeletons/PostListSkeleton'
 import { PostCard } from '../PostCard/PostCard'
 import { RetryNotice } from '../RetryNotice/RetryNotice'
+
+import type { Post } from '../../api/posts'
+import type { Ref } from 'react'
 
 import sharedStyles from '../../styles/shared.module.scss'
 import styles from './PostResults.module.scss'
@@ -44,8 +44,8 @@ interface PostResultsListProps {
 }
 
 /**
- * Shows the post cards. Shows placeholders while posts load,
- * a message when there are no results, and a retry button if a request fails.
+ * Shows the post cards for the current search and filters. Handles loading, empty
+ * results, and retries for post or comment requests.
  */
 export function PostResults(props: PostResultsProps) {
   const { filters, posts, comments, resultsRef, authorNames, onReset } = props

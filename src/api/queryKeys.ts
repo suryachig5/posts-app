@@ -1,13 +1,18 @@
-/** Builds the cache keys for the posts collection and individual posts. */
+/**
+ * Defines cache keys for post pages and individual posts. Search and author filters
+ * are part of the paginated key.
+ */
 export const postKeys = {
-  list: () => ['posts', 'list'] as const,
   pages: () => ['posts', 'pages'] as const,
   paged: (search: string, userId: number | null) =>
     [...postKeys.pages(), { search, userId }] as const,
   detail: (postId: number) => ['posts', 'detail', postId] as const,
 }
 
-/** Builds the cache keys for batches of comments and for a single post's comments. */
+/**
+ * Defines cache keys for comment batches and individual threads. Batch keys sort and
+ * deduplicate the passed post IDs so equivalent requests share a cache entry.
+ */
 export const commentKeys = {
   batches: () => ['comments', 'batch'] as const,
   batch: (postIds: readonly number[]) =>
@@ -18,7 +23,7 @@ export const commentKeys = {
   byPost: (postId: number) => ['comments', 'detail', postId] as const,
 }
 
-/** Builds the cache key for the shared user directory. */
+/** Provides one cache key for the user directory shared by the feed and post details. */
 export const userKeys = {
   directory: () => ['users', 'directory'] as const,
 }

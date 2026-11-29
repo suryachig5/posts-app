@@ -9,7 +9,10 @@ import {
 } from '../helpers/postResponseParsers'
 import { parseUsersResponse } from '../helpers/userResponseParsers'
 
-/** A post returned by the posts API. */
+/**
+ * A post as returned by the API, including the author ID used to look up the author
+ * name.
+ */
 export interface Post {
   id: number
   userId: number
@@ -17,7 +20,10 @@ export interface Post {
   body: string
 }
 
-/** A comment returned by the comments API, linked to a post by its ID. */
+/**
+ * A comment as returned by the API. The post ID links it to the discussion it belongs
+ * to.
+ */
 export interface Comment {
   id: number
   postId: number
@@ -44,13 +50,10 @@ const client = axios.create({
   timeout: API_TIMEOUT_MS,
 })
 
-/** Fetches the full list of posts for the feed. */
-export async function fetchPosts() {
-  const { data } = await client.get<unknown>('/posts')
-  return parsePostsResponse(data)
-}
-
-/** Fetches one page of posts with optional server-side search and user filtering. */
+/**
+ * Requests a page using the passed search and author filter. Returns the next page
+ * number when the response indicates more posts are available.
+ */
 export async function fetchPostsByPage(
   options: FetchPostsByPageOptions,
 ): Promise<PostsPageResponse> {
@@ -75,19 +78,25 @@ export async function fetchPostsByPage(
   return { posts, nextPage: hasMore ? page + 1 : undefined }
 }
 
-/** Fetches names and IDs for the feed filter, including users outside the current page. */
+/**
+ * Fetches the user directory so the author filter can list users even when their posts
+ * are outside the loaded pages.
+ */
 export async function fetchUsers({ signal }: { signal: AbortSignal }) {
   const { data } = await client.get<unknown>('/users', { signal })
   return parseUsersResponse(data)
 }
 
-/** Fetches a single post by ID and supports request cancellation. */
+/** Fetches the post for the passed ID and forwards the abort signal to the request. */
 export async function fetchIndividualPost(postId: number, signal: AbortSignal) {
   const { data } = await client.get<unknown>(`/posts/${postId}`, { signal })
   return parseIndividualPostResponse(data, postId)
 }
 
-/** Fetches comments for the requested posts using repeated postId parameters. */
+/**
+ * Requests comments for the passed post IDs. Sends a separate postId parameter for each
+ * value and skips the request when the list is empty.
+ */
 export async function fetchComments({
   postIds,
   signal,
@@ -103,7 +112,7 @@ export async function fetchComments({
   return parseCommentsResponse(data)
 }
 
-/** Checks whether an API request failed with HTTP 404. */
+/** Checks the passed error for an Axios 404 response so callers can handle missing posts. */
 export function isNotFound(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 404
 }

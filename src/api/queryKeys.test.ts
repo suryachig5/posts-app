@@ -3,7 +3,6 @@ import { expect, it } from 'vitest'
 import { commentKeys, postKeys } from './queryKeys'
 
 it('should give the posts collection and each post separate cache keys', () => {
-  expect(postKeys.list()).toEqual(['posts', 'list'])
   expect(postKeys.detail(0)).toEqual(['posts', 'detail', 0])
   expect(postKeys.detail(1)).not.toEqual(postKeys.detail(0))
 })

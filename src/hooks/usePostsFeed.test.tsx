@@ -1,12 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import {
-  fetchComments,
-  fetchPosts,
-  fetchPostsByPage,
-  fetchUsers,
-} from '../api/posts'
+import { fetchComments, fetchPostsByPage, fetchUsers } from '../api/posts'
 import { QUERY_STALE_TIME_MS } from '../constants/queryTimes'
 import { useFavorites } from '../store/favorites'
 import { useFeedFilter } from '../store/feedFilter'
@@ -44,24 +39,6 @@ it('should prepare visible posts, authors, comment counts, and pagination', asyn
     expect(feed.comments.getCount(firstPost.id)).toBe(1)
     expect(feed.pagination.hasMorePosts).toBe(true)
   })
-  expect(fetchPosts).not.toHaveBeenCalled()
-})
-
-it('should restore post details for older favorites saved by ID', async () => {
-  const { wrapper } = createQueryHarness()
-  useFavorites.setState({ favorites: [{ id: secondPost.id }] })
-  useFeedFilter.setState({ favoritesOnly: true })
-  vi.mocked(fetchPosts).mockResolvedValueOnce([firstPost, secondPost])
-
-  const { result } = renderHook(usePostsFeed, { wrapper })
-
-  await waitFor(() =>
-    expect(result.current.results.visible).toEqual([secondPost]),
-  )
-  expect(useFavorites.getState().favorites).toMatchObject([
-    { id: secondPost.id, post: secondPost },
-  ])
-  expect(fetchPostsByPage).not.toHaveBeenCalled()
 })
 
 it('requests comments for each loaded page and preserves earlier counts when a batch fails', async () => {

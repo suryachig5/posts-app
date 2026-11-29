@@ -1,9 +1,10 @@
 import { Heart, LayoutList } from 'lucide-react'
-import type { Ref } from 'react'
 
 import { Dropdown } from '../Dropdown/Dropdown'
 import { FilterButton } from '../FilterButton/FilterButton'
 import { SearchField } from '../SearchField/SearchField'
+
+import type { Ref } from 'react'
 
 import styles from './FeedControls.module.scss'
 
@@ -20,7 +21,10 @@ interface FeedControlsProps {
   onChangeFilter: (favoritesOnly: boolean) => void
 }
 
-/** Renders the sticky search field, user, favorites filters. */
+/**
+ * Groups search, author, and Favorites filters in the sticky toolbar. The passed
+ * scroll state controls the compact title and divider.
+ */
 export function FeedControls({
   controlsRef,
   showCompactTitle,

@@ -5,7 +5,7 @@ import { CommentListSkeleton } from './CommentListSkeleton'
 import sharedStyles from '../../styles/shared.module.scss'
 import styles from './LoadingSkeletons.module.scss'
 
-/** Reserves space for the detail article and discussion while the post loads. */
+/** Keeps space for the article and comments while the detail page loads. */
 export function PostDetailsSkeleton() {
   return (
     <>

@@ -1,14 +1,15 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import type { Post } from '../../api/posts'
 import { CommentCount } from '../CommentCount/CommentCount'
 import { FavoriteButton } from '../FavoriteButton/FavoriteButton'
+
+import type { Post } from '../../api/posts'
 
 import sharedStyles from '../../styles/shared.module.scss'
 import styles from './PostCard.module.scss'
 
-/** Data used by both post card variants. */
+/** The post, author label, and comment state passed to either card layout. */
 export interface PostCardProps {
   post: Post
   authorName?: string
@@ -16,7 +17,10 @@ export interface PostCardProps {
   commentsFailed?: boolean
 }
 
-/** Renders a post link, favorite control, and comment count. */
+/**
+ * Shows the post title, author, body, and comment count in the feed. The title opens
+ * the detail page and the heart toggles the favorite.
+ */
 export function PostCard(props: PostCardProps) {
   const { post, authorName, commentCount, commentsFailed } = props
   const { id, title, body } = post

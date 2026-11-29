@@ -1,7 +1,6 @@
 import classNames from 'classnames'
 import { useNavigate, useParams } from 'react-router-dom'
 
-import type { Comment, Post } from '../../api/posts'
 import { isNotFound } from '../../api/posts'
 import { CommentList } from '../../components/CommentList/CommentList'
 import { FavoriteButton } from '../../components/FavoriteButton/FavoriteButton'
@@ -12,6 +11,8 @@ import { usePostDetails } from '../../hooks/usePostDetails'
 import { useUsers } from '../../hooks/useUsers'
 import { useFeedFilter } from '../../store/feedFilter'
 import { PostDetailsLayout } from './PostDetailsLayout'
+
+import type { Comment, Post } from '../../api/posts'
 
 import sharedStyles from '../../styles/shared.module.scss'
 import styles from './PostDetailsPage.module.scss'
@@ -27,7 +28,10 @@ interface PostCommentsProps {
   retry: () => void
 }
 
-/** Renders a post and its comments using the ID from the route. */
+/**
+ * Reads the post ID from the URL and renders the article and discussion. Shows loading
+ * or retry states as the post and comments finish independently.
+ */
 export default function PostDetailsPage() {
   const { postId = '' } = useParams()
   const parsedId = postId.trim() === '' ? NaN : Number(postId)

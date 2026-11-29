@@ -1,12 +1,14 @@
-import { useQueries } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
-import type { PostsPageResponse } from '../api/posts'
+import { useQueries } from '@tanstack/react-query'
+
+import { POSTS_PAGE_SIZE } from '../constants/feedLimits'
 import { QUERY_STALE_TIME_MS } from '../constants/queryTimes'
 import { commentBatchOptions } from '../helpers/commentBatchOptions'
-import type { Favorite, SavedCommentCount } from '../store/favorites'
 import { useFavorites } from '../store/favorites'
-import { POSTS_PAGE_SIZE } from './usePostsList'
+
+import type { PostsPageResponse } from '../api/posts'
+import type { Favorite, SavedCommentCount } from '../store/favorites'
 
 interface FeedCommentsOptions {
   pages: PostsPageResponse[] | undefined
@@ -15,7 +17,11 @@ interface FeedCommentsOptions {
   postsPending: boolean
 }
 
-/** Loads comment counts by feed page and refreshes missing or stale favorite counts. */
+/**
+ * Fetches one comment batch per loaded post page and counts comments for each post in
+ * the batch. Uses saved favorite counts while fetching missing or expired counts for
+ * favorites outside those pages.
+ */
 export function useFeedComments({
   pages,
   favorites,

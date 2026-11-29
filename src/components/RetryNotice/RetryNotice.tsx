@@ -8,7 +8,10 @@ interface RetryNoticeProps {
   retrying: boolean
 }
 
-/** Displays a request failure with a retry button that is disabled during retry. */
+/**
+ * Shows the passed error message and calls the retry action when clicked. The button
+ * stays disabled while a retry is running.
+ */
 export function RetryNotice({ message, retry, retrying }: RetryNoticeProps) {
   return (
     <div className={classNames(sharedStyles.statusPanel, styles.notice)}>

@@ -2,7 +2,7 @@ import { PostCardSkeleton } from './PostCardSkeleton'
 
 import styles from './LoadingSkeletons.module.scss'
 
-/** Shows three card placeholders while the initial feed loads. */
+/** Shows three post card placeholders during the initial feed load. */
 export function PostListSkeleton() {
   return (
     <div className={styles.postList} role="status" aria-label="Loading posts">

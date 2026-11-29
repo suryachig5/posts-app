@@ -1,4 +1,7 @@
-/** Returns the names and IDs from the user directory, sorted by ID. */
+/**
+ * Reads each user’s name and ID from the passed response and sorts the directory by
+ * user ID for the author filter.
+ */
 export function parseUsersResponse(data: unknown) {
   if (!Array.isArray(data)) throw new Error('Invalid users response')
 

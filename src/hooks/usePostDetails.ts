@@ -1,22 +1,24 @@
+import { useEffect } from 'react'
+
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { fetchComments, fetchIndividualPost } from '../api/posts'
+import { commentKeys, postKeys } from '../api/queryKeys'
+import { commentBatchOptions } from '../helpers/commentBatchOptions'
+import { useFavorites } from '../store/favorites'
+
+import type { Comment, Post, PostsPageResponse } from '../api/posts'
 import type {
   InfiniteData,
   QueryClient,
   QueryExecuteOptions,
   QueryKey,
 } from '@tanstack/react-query'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
-
-import type { Comment, Post, PostsPageResponse } from '../api/posts'
-import { fetchComments, fetchIndividualPost } from '../api/posts'
-import { commentKeys, postKeys } from '../api/queryKeys'
-import { commentBatchOptions } from '../helpers/commentBatchOptions'
-import { useFavorites } from '../store/favorites'
-import { postsListOptions } from './usePostsList'
 
 /**
- * Returns separate queries for the post and its comments by post ID.
- * Reuses feed data when available and fetches missing data as needed.
+ * Loads the post and its comments independently for the passed post ID. Reuses cached
+ * or in-flight feed data when available and saves the latest count if the post is a
+ * favorite.
  */
 export function usePostDetails(postId: number) {
   const client = useQueryClient()
@@ -27,13 +29,9 @@ export function usePostDetails(postId: number) {
     queryKey: postKeys.detail(postId),
     enabled,
     refetchOnMount: false,
-    ...reuseFeedData(
-      client,
-      postsListOptions,
-      (posts) => posts.find((entry) => entry.id === postId),
-      (signal) => fetchIndividualPost(postId, signal),
-      pagedPost,
-    ),
+    initialData: pagedPost?.data,
+    initialDataUpdatedAt: pagedPost?.updatedAt,
+    queryFn: ({ signal }) => fetchIndividualPost(postId, signal),
   })
 
   const batch = client
@@ -78,12 +76,15 @@ export function usePostDetails(postId: number) {
   return { post, comments, enabled }
 }
 
+/**
+ * Seeds a detail query from the matching feed result and keeps its fetch timestamp.
+ * If the feed request is already running, wait for it before fetching separately.
+ */
 function reuseFeedData<Item, Detail, Key extends QueryKey>(
   client: QueryClient,
   feedOptions: QueryExecuteOptions<Item[], Error, Item[], Item[], Key>,
   selectDetail: (items: Item[]) => Detail | undefined,
   fetchDetail: (signal: AbortSignal) => Promise<Detail>,
-  fallback?: { data: Detail; updatedAt: number },
 ) {
   const { queryKey } = feedOptions
 
@@ -91,14 +92,13 @@ function reuseFeedData<Item, Detail, Key extends QueryKey>(
     initialData: () => {
       const items = client.getQueryData<Item[]>(queryKey)
       const detail = items === undefined ? undefined : selectDetail(items)
-      return detail ?? fallback?.data
+      return detail
     },
     initialDataUpdatedAt: () => {
       const state = client.getQueryState<Item[]>(queryKey)
       if (state?.data && selectDetail(state.data) !== undefined) {
         return state.dataUpdatedAt
       }
-      return fallback?.updatedAt
     },
     queryFn: async ({ signal }: { signal: AbortSignal }) => {
       if (client.getQueryState(queryKey)?.fetchStatus === 'fetching') {

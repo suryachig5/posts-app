@@ -12,8 +12,8 @@ interface FeedFilterState {
 }
 
 /**
- * Keeps search text, the selected user, and the Favorites filter in memory.
- * These settings survive route changes and reset on a full page reload.
+ * Shares search text, the selected author, and the Favorites filter across routes. A
+ * full page reload resets all three.
  */
 export const useFeedFilter = create<FeedFilterState>((set) => ({
   resetFilters: () => set({ userId: null, search: '', favoritesOnly: false }),

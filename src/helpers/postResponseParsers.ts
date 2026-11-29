@@ -1,6 +1,6 @@
 import type { Comment, Post } from '../api/posts'
 
-/** Validates the list of posts returned for the feed. */
+/** Returns the passed array after validating every post. */
 export function parsePostsResponse(data: unknown) {
   if (!Array.isArray(data) || !data.every(isPostValid)) {
     throw new Error('Invalid posts response')
@@ -8,7 +8,10 @@ export function parsePostsResponse(data: unknown) {
   return data
 }
 
-/** Validates a post and checks that its ID matches the request. */
+/**
+ * Checks the passed response for a valid post and verifies that it matches the
+ * requested post ID.
+ */
 export function parseIndividualPostResponse(data: unknown, postId: number) {
   if (!isPostValid(data) || data.id !== postId) {
     throw new Error('Invalid post response')
@@ -16,7 +19,10 @@ export function parseIndividualPostResponse(data: unknown, postId: number) {
   return data
 }
 
-/** Validates the list of comments returned by the API. */
+/**
+ * Checks the passed response for an array of valid comments before the app groups or
+ * renders them.
+ */
 export function parseCommentsResponse(data: unknown) {
   if (!Array.isArray(data) || !data.every(isCommentValid)) {
     throw new Error('Invalid comments response')
@@ -24,12 +30,12 @@ export function parseCommentsResponse(data: unknown) {
   return data
 }
 
-/** Checks that the value is an object and is not null before reading its fields. */
+/** Checks whether the passed value can be read as an object with unknown fields. */
 function isNonNullObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-/** Checks that a post response's post and user ID are integers. Also checks that text title and body are strings. */
+/** Requires integer post and author IDs and string values for the title and body. */
 function isPostValid(value: unknown): value is Post {
   let isValid: boolean
 
@@ -46,7 +52,7 @@ function isPostValid(value: unknown): value is Post {
   return isValid
 }
 
-/** Checks that a comment response's comment and post ID are integers. Also checks that name, email, and body are strings. */
+/** Requires integer comment and post IDs and string values for the name, email, and body. */
 function isCommentValid(value: unknown): value is Comment {
   let isValid: boolean
 

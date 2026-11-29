@@ -27,23 +27,4 @@ describe('favorites store', () => {
       { id: secondPost.id, post: secondPost },
     ])
   })
-
-  it('should migrate saved IDs and fill in their snapshots as posts load', async () => {
-    localStorage.setItem(
-      'posts-app-favorites',
-      JSON.stringify({ state: { favoriteIds: [firstPost.id, 7] }, version: 0 }),
-    )
-    await useFavorites.persist.rehydrate()
-    expect(useFavorites.getState().favorites).toEqual([
-      { id: firstPost.id },
-      { id: 7 },
-    ])
-
-    useFavorites.getState().restoreFavoritePostDetails([secondPost])
-    useFavorites.getState().restoreFavoritePostDetails([firstPost])
-    expect(useFavorites.getState().favorites).toEqual([
-      { id: firstPost.id, post: firstPost },
-      { id: 7 },
-    ])
-  })
 })

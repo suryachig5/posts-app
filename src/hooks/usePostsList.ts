@@ -1,28 +1,22 @@
-import { queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 
-import { fetchPosts, fetchPostsByPage } from '../api/posts'
+import { fetchPostsByPage } from '../api/posts'
 import { postKeys } from '../api/queryKeys'
-
-/** Defines the shared query key and fetcher for the full post list. */
-export const postsListOptions = queryOptions({
-  queryKey: postKeys.list(),
-  queryFn: fetchPosts,
-})
+import { POSTS_PAGE_SIZE } from '../constants/feedLimits'
 
 interface PostsListOptions {
   search: string
   userId: number | null
   favoritesOnly: boolean
-  hasFavoritesWithoutPostDetails: boolean
 }
 
-export const POSTS_PAGE_SIZE = 15
-
-/** Loads post pages and looks up older favorites saved as IDs. */
-export function usePostsList(options: PostsListOptions) {
-  const { search, userId, favoritesOnly, hasFavoritesWithoutPostDetails } =
-    options
-  const posts = useInfiniteQuery({
+/** Loads post pages for the passed search and author filter. Pauses in Favorites mode. */
+export function usePostsList({
+  search,
+  userId,
+  favoritesOnly,
+}: PostsListOptions) {
+  return useInfiniteQuery({
     queryKey: postKeys.paged(search, userId),
     queryFn: ({ pageParam, signal }) =>
       fetchPostsByPage({
@@ -36,9 +30,4 @@ export function usePostsList(options: PostsListOptions) {
     getNextPageParam: (lastPage) => lastPage.nextPage,
     enabled: !favoritesOnly,
   })
-  const allPostsForFavorites = useQuery({
-    ...postsListOptions,
-    enabled: hasFavoritesWithoutPostDetails,
-  })
-  return { posts, allPostsForFavorites }
 }

@@ -7,7 +7,10 @@ import { useStickyControls } from '../../hooks/useStickyControls'
 
 import styles from './PostsPage.module.scss'
 
-/** Renders the post feed, search and filters, and a preview of saved posts. */
+/**
+ * Puts together the feed controls, favorites preview, and post results. Passes the feed
+ * hook’s results and request state to the cards and pagination controls.
+ */
 export function PostsPage() {
   const feed = usePostsFeed()
   const { search, favoritesOnly, userId } = feed.filters

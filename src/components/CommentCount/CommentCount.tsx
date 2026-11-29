@@ -9,7 +9,10 @@ interface CommentCountProps {
   commentsFailed?: boolean
 }
 
-/** Displays the comment count or its loading placeholder. */
+/**
+ * Shows the passed comment count, including zero. Uses a skeleton while the count is
+ * pending and hides it when loading fails.
+ */
 export function CommentCount(props: CommentCountProps) {
   const { commentCount, commentsFailed } = props
   return (

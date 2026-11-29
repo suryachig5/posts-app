@@ -10,7 +10,7 @@ export interface SavedCommentCount {
 
 export interface Favorite {
   id: number
-  post?: Post
+  post: Post
   commentCount?: SavedCommentCount
 }
 
@@ -18,10 +18,9 @@ interface FavoritesState {
   favorites: Favorite[]
   toggleFavorite: (post: Post) => void
   saveCommentCounts: (counts: ReadonlyMap<number, SavedCommentCount>) => void
-  restoreFavoritePostDetails: (posts: Post[]) => void
 }
 
-/** Saves favorite posts locally so they can be shown before the feed loads. */
+/** Keeps saved posts and their last known comment counts in local storage. */
 export const useFavorites = create<FavoritesState>()(
   persist(
     (set, get) => ({
@@ -48,35 +47,11 @@ export const useFavorites = create<FavoritesState>()(
         })
         if (changed) set({ favorites: updated })
       },
-      restoreFavoritePostDetails: (posts) => {
-        const { favorites } = get()
-        const missing = favorites.filter(({ post }) => !post)
-        if (missing.length === 0) return
-
-        const postsById = new Map(posts.map((post) => [post.id, post]))
-        if (!missing.some(({ id }) => postsById.has(id))) return
-
-        set({
-          favorites: favorites.map((favorite) => {
-            const post = favorite.post ?? postsById.get(favorite.id)
-            return post ? { ...favorite, post } : favorite
-          }),
-        })
-      },
     }),
     {
       name: 'posts-app-favorites',
       version: 1,
       partialize: ({ favorites }) => ({ favorites }),
-      migrate: (stored) => {
-        const { favoriteIds } = (stored ?? {}) as { favoriteIds?: unknown }
-        const ids = Array.isArray(favoriteIds) ? favoriteIds : []
-        return {
-          favorites: ids
-            .filter((id): id is number => Number.isSafeInteger(id))
-            .map((id) => ({ id })),
-        }
-      },
     },
   ),
 )

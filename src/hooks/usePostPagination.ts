@@ -5,7 +5,10 @@ interface PostPaginationOptions {
   loadNextPage: () => void
 }
 
-/** Loads another page when the end of the results nears the viewport. */
+/**
+ * Returns a ref for the end of the results. Calls the passed page loader when that
+ * element comes within 240 pixels of the viewport.
+ */
 export function usePostPagination(options: PostPaginationOptions) {
   const { enabled, loadNextPage } = options
   const endOfResultsRef = useRef<HTMLDivElement>(null)

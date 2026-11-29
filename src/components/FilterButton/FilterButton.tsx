@@ -1,4 +1,5 @@
 import classNames from 'classnames'
+
 import type { ReactNode } from 'react'
 
 import styles from './FilterButton.module.scss'
@@ -10,7 +11,10 @@ interface FilterButtonProps {
   onClick: () => void
 }
 
-/** Renders an icon and text with a selected state. */
+/**
+ * Renders a filter option with the passed icon and label and exposes its selected state
+ * to assistive technology.
+ */
 export function FilterButton(props: FilterButtonProps) {
   const { icon, text, selected, onClick } = props
 

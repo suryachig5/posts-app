@@ -32,13 +32,12 @@ describe('usePostsList', () => {
           search: '',
           userId: null,
           favoritesOnly: false,
-          hasFavoritesWithoutPostDetails: false,
         }),
       { wrapper },
     )
 
     await waitFor(() =>
-      expect(result.current.posts.data?.pages[0]?.posts).toEqual([
+      expect(result.current.data?.pages[0]?.posts).toEqual([
         firstPost,
         secondPost,
       ]),

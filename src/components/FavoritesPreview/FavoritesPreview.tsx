@@ -1,8 +1,10 @@
 import classNames from 'classnames'
 import { ArrowRight, Heart } from 'lucide-react'
 
-import type { Post } from '../../api/posts'
+import { FAVORITES_PREVIEW_LIMIT } from '../../constants/feedLimits'
 import { CompactPostCard } from '../CompactPostCard/CompactPostCard'
+
+import type { Post } from '../../api/posts'
 
 import sharedStyles from '../../styles/shared.module.scss'
 import styles from './FavoritesPreview.module.scss'
@@ -15,9 +17,10 @@ interface FavoritesPreviewProps {
   showAll: () => void
 }
 
-const previewLimit = 4
-
-/** Shows the most recently saved posts and a link to the full favorites list. */
+/**
+ * Shows the most recently saved posts up to the preview limit. The View all favorites
+ * button switches the feed to Favorites when more posts are saved.
+ */
 export function FavoritesPreview(props: FavoritesPreviewProps) {
   const {
     posts: favoritePosts,
@@ -26,7 +29,7 @@ export function FavoritesPreview(props: FavoritesPreviewProps) {
     getCommentCount,
     showAll,
   } = props
-  const canViewAll = favoritePosts.length > previewLimit
+  const canViewAll = favoritePosts.length > FAVORITES_PREVIEW_LIMIT
 
   return (
     <section className={styles.favorites} aria-labelledby="favorites-heading">
@@ -45,7 +48,7 @@ export function FavoritesPreview(props: FavoritesPreviewProps) {
         )}
       </div>
       <div className={styles.cards}>
-        {favoritePosts.slice(0, previewLimit).map((post) => (
+        {favoritePosts.slice(0, FAVORITES_PREVIEW_LIMIT).map((post) => (
           <CompactPostCard
             key={post.id}
             post={post}

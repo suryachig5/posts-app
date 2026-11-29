@@ -10,9 +10,9 @@ interface PostsPageDisplayOptions {
 }
 
 /**
- * Takes the loaded posts, saved favorites, search text, and selected filters.
- * Returns the matching posts, the user dropdown options, and the favorites
- * to preview, along with whether the preview should appear.
+ * Matches saved favorites with loaded posts, then applies the passed search and author
+ * filters. Also returns the available author IDs and whether to show the favorites
+ * preview.
  */
 export function getPostsPageDisplayData(options: PostsPageDisplayOptions) {
   const { entries, favorites, search, favoritesOnly, userId } = options
@@ -47,9 +47,7 @@ function getUserIds(posts: Post[]) {
 
 function getFavoritePosts(posts: Post[], favorites: Favorite[]) {
   const postById = new Map(posts.map((post) => [post.id, post]))
-  return favorites
-    .map(({ id, post }) => postById.get(id) ?? post)
-    .filter((post) => post !== undefined)
+  return favorites.map(({ id, post }) => postById.get(id) ?? post)
 }
 
 function getMatchingPosts(

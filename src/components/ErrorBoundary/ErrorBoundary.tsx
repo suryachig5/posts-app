@@ -1,11 +1,15 @@
-import type { PropsWithChildren } from 'react'
 import { Component } from 'react'
+
+import type { PropsWithChildren } from 'react'
 
 interface ErrorBoundaryState {
   failed: boolean
 }
 
-/** Offers a reload if rendering or loading a route fails unexpectedly. */
+/**
+ * Catches unexpected rendering and route-loading errors and gives the reader a way to
+ * reload the app.
+ */
 export class ErrorBoundary extends Component<
   PropsWithChildren,
   ErrorBoundaryState

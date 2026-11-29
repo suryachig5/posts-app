@@ -26,10 +26,12 @@ it('refreshes off-feed favorites in order of expiration', async () => {
     favorites: [
       {
         id: secondPost.id,
+        post: secondPost,
         commentCount: { count: 4, updatedAt: now - QUERY_STALE_TIME_MS + 2000 },
       },
       {
         id: firstPost.id,
+        post: firstPost,
         commentCount: { count: 3, updatedAt: now - QUERY_STALE_TIME_MS + 1000 },
       },
     ],
@@ -65,7 +67,7 @@ it('refreshes off-feed favorites in order of expiration', async () => {
 })
 
 it('waits for the post page and refreshes overlapping favorites in the page batch', async () => {
-  useFavorites.setState({ favorites: [{ id: firstPost.id }] })
+  useFavorites.setState({ favorites: [{ id: firstPost.id, post: firstPost }] })
   vi.mocked(fetchComments).mockResolvedValue([firstComment])
   const { wrapper } = createQueryHarness()
   const { rerender } = renderHook(

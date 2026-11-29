@@ -2,7 +2,7 @@ import classNames from 'classnames'
 
 import styles from './LoadingSkeletons.module.scss'
 
-/** Reserves space for a post card while its content loads. */
+/** Keeps the shape of a feed card while the post data loads. */
 export function PostCardSkeleton() {
   return (
     <div className={styles.card} aria-hidden="true">

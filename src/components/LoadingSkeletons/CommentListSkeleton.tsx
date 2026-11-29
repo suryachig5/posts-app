@@ -2,7 +2,7 @@ import classNames from 'classnames'
 
 import styles from './LoadingSkeletons.module.scss'
 
-/** Reserves rows for comments while a discussion is loading. */
+/** Shows placeholder rows while the post’s comments are loading. */
 export function CommentListSkeleton() {
   return (
     <div role="status" aria-label="Loading comments">

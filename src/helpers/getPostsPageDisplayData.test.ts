@@ -6,10 +6,13 @@ import { getPostsPageDisplayData } from './getPostsPageDisplayData'
 const otherUserPost = { ...secondPost, userId: 2 }
 const posts = [firstPost, otherUserPost]
 
-it('should preserve saved order and ignore missing favorite IDs', () => {
+it('should preserve saved order', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favorites: [{ id: 2 }, { id: 100 }, { id: 1 }],
+    favorites: [
+      { id: 2, post: otherUserPost },
+      { id: 1, post: firstPost },
+    ],
     search: '',
     favoritesOnly: false,
     userId: null,
@@ -23,7 +26,10 @@ it('should preserve saved order and ignore missing favorite IDs', () => {
 it('should show favorites from every user while filtering All posts by user', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favorites: [{ id: 2 }, { id: 1 }],
+    favorites: [
+      { id: 2, post: otherUserPost },
+      { id: 1, post: firstPost },
+    ],
     search: '',
     favoritesOnly: false,
     userId: 1,
@@ -37,7 +43,10 @@ it('should show favorites from every user while filtering All posts by user', ()
 it('should search saved posts by the selected user', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favorites: [{ id: 1 }, { id: 2 }],
+    favorites: [
+      { id: 1, post: firstPost },
+      { id: 2, post: otherUserPost },
+    ],
     search: ' ORANGE ',
     favoritesOnly: true,
     userId: 2,
@@ -51,7 +60,7 @@ it('should search saved posts by the selected user', () => {
 it('should use all available favorites when the selected user has none', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favorites: [{ id: 1 }],
+    favorites: [{ id: 1, post: firstPost }],
     search: '',
     favoritesOnly: true,
     userId: 2,

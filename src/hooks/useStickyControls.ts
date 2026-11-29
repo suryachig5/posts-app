@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-/** Tracks the sticky toolbar and keeps changed results in view. */
+/**
+ * Tracks when the toolbar pins and when to show its compact title. Realigns the results
+ * below the toolbar if a filter change leaves them behind it.
+ */
 export function useStickyControls(
   search: string,
   favoritesOnly: boolean,

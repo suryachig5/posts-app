@@ -10,7 +10,10 @@ interface MorePostsLoaderProps {
   loadNextPage: () => void
 }
 
-/** Loads more posts near the end of the feed and shows the request status. */
+/**
+ * Watches the end of the feed and calls the passed loader as the reader scrolls near
+ * it. Shows a loading message or a retry button for the next page.
+ */
 export function MorePostsLoader(props: MorePostsLoaderProps) {
   const { canLoadNextPage, failed, loading, loadNextPage } = props
   const endOfResultsRef = usePostPagination({

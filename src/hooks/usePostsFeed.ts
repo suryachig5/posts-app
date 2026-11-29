@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 
 import { getPostsPageDisplayData } from '../helpers/getPostsPageDisplayData'
 import { useFavorites } from '../store/favorites'
@@ -15,40 +15,32 @@ interface RetryableQuery {
   refetch: () => unknown
 }
 
-/** Prepares feed data, saved posts, and request state for the posts page. */
+/**
+ * Combines posts, author names, favorites, and comment counts for the feed. Returns the
+ * current results, available filters, and actions for retrying or loading another page.
+ */
 export function usePostsFeed() {
   const favorites = useFavorites((state) => state.favorites)
-  const restoreFavoritePostDetails = useFavorites(
-    (state) => state.restoreFavoritePostDetails,
-  )
   const filters = useFeedFilter()
   const { search, favoritesOnly, userId } = filters
   const normalizedSearchValue = search.trim().toLowerCase()
   const debouncedSearchTerm = useDebouncedSearch(normalizedSearchValue)
-  const { posts, allPostsForFavorites } = usePostsList({
+  const posts = usePostsList({
     search: debouncedSearchTerm,
     userId,
     favoritesOnly,
-    hasFavoritesWithoutPostDetails: favorites.some(({ post }) => !post),
   })
   const { data: users } = useUsers()
   const authorNames = useMemo(
     () => new Map(users?.map(({ id, name }) => [id, name])),
     [users],
   )
-  const { data: postsForIncompleteFavorites } = allPostsForFavorites
-
-  useEffect(() => {
-    if (postsForIncompleteFavorites)
-      restoreFavoritePostDetails(postsForIncompleteFavorites)
-  }, [postsForIncompleteFavorites, restoreFavoritePostDetails])
-
   const loadedPosts = useMemo(
     () => posts.data?.pages.flatMap((page) => page.posts),
     [posts.data],
   )
   const display = getPostsPageDisplayData({
-    entries: postsForIncompleteFavorites ?? loadedPosts ?? [],
+    entries: loadedPosts ?? [],
     favorites,
     search,
     favoritesOnly,

@@ -4,7 +4,6 @@ import { firstComment, firstPost, mockUsers } from '../test/mockData'
 import {
   fetchComments,
   fetchIndividualPost,
-  fetchPosts,
   fetchPostsByPage,
   fetchUsers,
   isNotFound,
@@ -34,12 +33,6 @@ describe('posts API', () => {
         baseURL: 'https://jsonplaceholder.typicode.com',
       }),
     )
-  })
-
-  it('should return the post list response body', async () => {
-    mockGet.mockResolvedValueOnce({ data: [firstPost] })
-    await expect(fetchPosts()).resolves.toEqual([firstPost])
-    expect(mockGet).toHaveBeenLastCalledWith('/posts')
   })
 
   it('should send pagination, search, and user parameters with the request', async () => {

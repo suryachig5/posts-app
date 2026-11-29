@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 
 import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary'
@@ -13,7 +14,10 @@ const PostDetailsPage = lazy(
   () => import('../pages/PostDetailsPage/PostDetailsPage'),
 )
 
-/** Renders the active route and resets scroll and focus when the path changes. */
+/**
+ * Renders the route for the current URL and loads post details on demand. On a path
+ * change, it scrolls to the top and moves focus to the main content.
+ */
 export function AppRoutes() {
   const { pathname } = useLocation()
 

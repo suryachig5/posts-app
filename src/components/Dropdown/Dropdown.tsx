@@ -1,6 +1,8 @@
-import { Check, ChevronDown } from 'lucide-react'
-import type { FocusEvent, KeyboardEvent } from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
+
+import { Check, ChevronDown } from 'lucide-react'
+
+import type { FocusEvent, KeyboardEvent } from 'react'
 
 import styles from './Dropdown.module.scss'
 
@@ -18,7 +20,10 @@ interface DropdownOptionProps {
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
 }
 
-/** Displays an inline picker for a single value. */
+/**
+ * Shows the label for the passed value and calls onChange when an option is picked.
+ * Closes when focus leaves, on an outside click, or when Escape is pressed.
+ */
 export function Dropdown(props: DropdownProps) {
   const { label, value, options, onChange } = props
   const [open, setOpen] = useState(false)

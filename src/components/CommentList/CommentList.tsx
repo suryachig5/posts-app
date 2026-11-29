@@ -9,7 +9,10 @@ interface CommentListProps {
   comments: Comment[]
 }
 
-/** Renders the comments for a post or an empty state. */
+/**
+ * Shows the passed comments with each commenter’s name, email, and message. Shows an
+ * empty state when there are no comments.
+ */
 export function CommentList({ comments }: CommentListProps) {
   return comments.length > 0 ? (
     <ul className={styles.list}>

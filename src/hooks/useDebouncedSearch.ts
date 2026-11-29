@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 
 const searchDelayMs = 500
 
-/** Waits for a pause in typing before updating the server search term. */
+/**
+ * Returns the passed search term after it stays unchanged for 500 ms, so typing does
+ * not start a request for every keystroke.
+ */
 export function useDebouncedSearch(search: string) {
   const [value, setValue] = useState(search)
 
