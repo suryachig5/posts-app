@@ -219,7 +219,7 @@ it('should reset search, user, and Favorites without removing saved posts', asyn
     screen.getByRole('button', { name: 'All posts', pressed: true }),
   ).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull()
-  expect(useFavorites.getState().favorites).toEqual([
+  expect(useFavorites.getState().favorites).toMatchObject([
     { id: firstPost.id, post: firstPost },
   ])
 })

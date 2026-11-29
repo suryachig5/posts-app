@@ -39,11 +39,11 @@ npm run dev
 
 ## State and data flow
 
-**TanStack Query owns server state.** The feed fetches its first page of 15 posts and the comment list in parallel. More posts load automatically as the reader approaches the end of the list. Comment counts come from grouping comments by post ID. The detail page reuses cached feed data when available. A direct visit with an empty cache fetches the selected post and its comments, plus the shared user directory for the author name.
+**TanStack Query owns server state.** The feed loads posts in pages of 15 and requests comments for each page using the returned post IDs. More posts load automatically as the reader approaches the end of the list. Comment counts come from grouping each batch by post ID. The detail page reuses cached feed data when available. A direct visit with an empty cache fetches the selected post and its comments, plus the shared user directory for the author name.
 
 **Zustand owns client state.** Search text, active filters, and saved posts live in Zustand. Search and filters stay in memory during navigation. Favorites are stored in `localStorage` with their title, body, and author ID, so they can be shown even before their posts are loaded from the feed. Search and user filtering run on the server in All posts and locally in Favorites.
 
-**How post details reuse feed data.** The post and its comments load independently. When the feed already has either one, the detail page can reuse it without resetting its freshness timer. Opening a post reuses its cached content without requesting it again on mount. The detail page can also wait for an in-flight request for all comments. It requests the individual post or thread when the needed data is unavailable. Waiting avoids duplicate comment requests, but a slow request for all comments can delay the selected post’s thread. For a larger feed, the API could include comment counts with each post so the app can fetch full threads only when opened.
+**How post details reuse feed data.** The post and its comments load independently. When the feed already has either one, the detail page can reuse it without resetting its freshness timer. Opening a post reuses its cached content without requesting it again on mount. The detail page can also wait for an in-flight comment batch that includes the selected post. It requests the individual post or thread when the needed data is unavailable.
 
 **Filter navigation trade-off.** Filters are kept in Zustand so typing and changing filters leave the URL and browser history alone. As a result, filtered views cannot be shared by URL, and Back returns to the previous page in the history. If shareable views become a requirement, the URL can own search and filters while Zustand continues to own saved favorites.
 
@@ -53,7 +53,7 @@ The user dropdown uses the API’s user list, so it includes authors outside the
 
 ## Scaling the feed
 
-- **Comment counts.** The JSONPlaceholder post payload has no comment count, so the feed fetches the roughly 500 comments in one request and groups them by post ID. That keeps counts available without making a request for each card, at the cost of downloading comment bodies on the feed. With a backend we control, each paginated post would include its comment count and the detail route would fetch the selected thread on demand.
+- **Comment counts.** The JSONPlaceholder post payload has no comment count, so the feed requests one comment batch per post page. Favorites store the last known count and its timestamp locally. They display that count immediately and refresh it after five minutes. With a backend we control, each paginated post would include its comment count and the detail route would fetch the selected thread on demand.
 - **Pagination and search.** JSONPlaceholder handles page-based pagination and search. The feed waits briefly after typing, then requests the first page for the new term.
 
 ## Component conventions

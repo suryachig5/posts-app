@@ -4,6 +4,7 @@ import { getPostsPageDisplayData } from '../helpers/getPostsPageDisplayData'
 import { useFavorites } from '../store/favorites'
 import { useFeedFilter } from '../store/feedFilter'
 import { useDebouncedSearch } from './useDebouncedSearch'
+import { useFeedComments } from './useFeedComments'
 import { usePostsList } from './usePostsList'
 import { useUsers } from './useUsers'
 
@@ -24,7 +25,7 @@ export function usePostsFeed() {
   const { search, favoritesOnly, userId } = filters
   const normalizedSearchValue = search.trim().toLowerCase()
   const debouncedSearchTerm = useDebouncedSearch(normalizedSearchValue)
-  const { posts, comments, allPostsForFavorites } = usePostsList({
+  const { posts, allPostsForFavorites } = usePostsList({
     search: debouncedSearchTerm,
     userId,
     favoritesOnly,
@@ -54,15 +55,21 @@ export function usePostsFeed() {
     userId,
   })
   const selectedUserId = favoritesOnly ? display.selectedUserId : userId
-  const commentsRetry = getRetryAction(comments)
   const searchPending =
     !favoritesOnly && debouncedSearchTerm !== normalizedSearchValue
+  const showPostPages = !favoritesOnly && !searchPending
+  const comments = useFeedComments({
+    pages: posts.data?.pages,
+    showPostPages,
+    favorites,
+    postsPending: posts.isPending,
+  })
   const resultsLoading = searchPending || (!favoritesOnly && posts.isPending)
   const { fetchNextPage } = posts
   const loadNextPage = useCallback(() => {
     void fetchNextPage({ cancelRefetch: false })
   }, [fetchNextPage])
-  const hasMorePosts = !favoritesOnly && !searchPending && posts.hasNextPage
+  const hasMorePosts = showPostPages && posts.hasNextPage
 
   return {
     filters,
@@ -79,7 +86,7 @@ export function usePostsFeed() {
       loading: resultsLoading,
       retry: getPostsRetryAction(),
     },
-    comments: { getCount: getCommentCount, retry: commentsRetry },
+    comments,
     pagination: {
       hasMorePosts,
       canLoadNextPage: !posts.isFetching && !posts.isFetchNextPageError,
@@ -102,12 +109,8 @@ export function usePostsFeed() {
   }
 
   function getPostsRetryAction() {
-    if (favoritesOnly || searchPending) return undefined
+    if (!showPostPages) return undefined
     return getRetryAction(posts)
-  }
-
-  function getCommentCount(postId: number) {
-    return comments.data ? (comments.data.get(postId)?.length ?? 0) : undefined
   }
 }
 

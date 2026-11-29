@@ -72,7 +72,7 @@ it.each([0, -2, 1.5])(
       expect.any(AbortSignal),
     )
     expect(fetchComments).toHaveBeenCalledWith({
-      postId: id,
+      postIds: [id],
       signal: expect.any(AbortSignal),
     })
   },

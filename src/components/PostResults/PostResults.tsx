@@ -30,6 +30,7 @@ interface PostResultsProps {
   comments: {
     getCount: (postId: number) => number | undefined
     retry?: RetryAction
+    hasFailed?: (postId: number) => boolean
   }
 }
 
@@ -37,7 +38,7 @@ interface PostResultsListProps {
   posts: Post[]
   authorNames?: ReadonlyMap<number, string>
   getCommentCount: PostResultsProps['comments']['getCount']
-  commentsFailed: boolean
+  commentsFailed: (postId: number) => boolean
   normalizedSearchValue: string
   favoritesOnly: boolean
 }
@@ -55,7 +56,7 @@ export function PostResults(props: PostResultsProps) {
     retry: retryPosts,
   } = posts
   const { getCount: getCommentCount, retry: retryComments } = comments
-  const commentsFailed = Boolean(retryComments)
+  const commentsFailed = comments.hasFailed ?? (() => Boolean(retryComments))
 
   return (
     <section ref={resultsRef} aria-labelledby="feed-heading">
@@ -139,7 +140,7 @@ function PostResultsList(props: PostResultsListProps) {
             post={post}
             authorName={authorNames?.get(post.userId)}
             commentCount={getCommentCount(post.id)}
-            commentsFailed={commentsFailed}
+            commentsFailed={commentsFailed(post.id)}
           />
         </li>
       ))}

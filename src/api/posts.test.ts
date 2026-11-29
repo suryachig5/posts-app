@@ -103,20 +103,17 @@ describe('posts API', () => {
     expect(mockGet).toHaveBeenLastCalledWith('/posts/1', { signal })
   })
 
-  it('should request all comments or filter by post ID', async () => {
-    mockGet.mockResolvedValue({ data: [firstComment] })
-    await expect(fetchComments()).resolves.toEqual([firstComment])
-    expect(mockGet).toHaveBeenLastCalledWith('/comments', {
-      params: { postId: undefined },
-      signal: undefined,
-    })
-
+  it('should request comments only for the supplied post IDs', async () => {
+    mockGet.mockResolvedValueOnce({ data: [firstComment] })
     const { signal } = new AbortController()
-    await expect(fetchComments({ postId: 1, signal })).resolves.toEqual([
-      firstComment,
-    ])
+    expect(await fetchComments({ postIds: [], signal })).toEqual([])
+    expect(mockGet).not.toHaveBeenCalledWith('/comments', expect.anything())
+
+    await expect(
+      fetchComments({ postIds: [1, 2, 10], signal }),
+    ).resolves.toEqual([firstComment])
     expect(mockGet).toHaveBeenLastCalledWith('/comments', {
-      params: { postId: 1 },
+      params: new URLSearchParams('postId=1&postId=2&postId=10'),
       signal,
     })
   })

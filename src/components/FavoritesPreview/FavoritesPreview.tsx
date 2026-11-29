@@ -10,7 +10,7 @@ import styles from './FavoritesPreview.module.scss'
 interface FavoritesPreviewProps {
   posts: Post[]
   authorNames?: ReadonlyMap<number, string>
-  commentsFailed: boolean
+  commentsFailed: boolean | ((postId: number) => boolean)
   getCommentCount: (postId: number) => number | undefined
   showAll: () => void
 }
@@ -51,7 +51,11 @@ export function FavoritesPreview(props: FavoritesPreviewProps) {
             post={post}
             authorName={authorNames?.get(post.userId)}
             commentCount={getCommentCount(post.id)}
-            commentsFailed={commentsFailed}
+            commentsFailed={
+              typeof commentsFailed === 'function'
+                ? commentsFailed(post.id)
+                : commentsFailed
+            }
           />
         ))}
       </div>

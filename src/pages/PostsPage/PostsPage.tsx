@@ -58,7 +58,7 @@ export function PostsPage() {
     return {
       posts: feed.favoritePosts,
       authorNames: feed.authorNames,
-      commentsFailed: Boolean(feed.comments.retry),
+      commentsFailed: feed.comments.hasFailed,
       getCommentCount: feed.comments.getCount,
       showAll: showAllFavorites,
     }

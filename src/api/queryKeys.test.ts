@@ -9,7 +9,7 @@ it('should give the posts collection and each post separate cache keys', () => {
 })
 
 it('should separate the comments collection from individual post threads', () => {
-  expect(commentKeys.list()).toEqual(['comments', 'list'])
+  expect(commentKeys.batch([2, 1, 2])).toEqual(['comments', 'batch', [1, 2]])
   expect(commentKeys.byPost(0)).toEqual(['comments', 'detail', 0])
   expect(commentKeys.byPost(1)).not.toEqual(commentKeys.byPost(0))
 })

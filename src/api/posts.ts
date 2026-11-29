@@ -39,11 +39,6 @@ interface FetchPostsByPageOptions {
   signal: AbortSignal
 }
 
-interface FetchCommentsOptions {
-  postId?: number
-  signal?: AbortSignal
-}
-
 const client = axios.create({
   baseURL: API_BASE_URL,
   timeout: API_TIMEOUT_MS,
@@ -92,15 +87,19 @@ export async function fetchIndividualPost(postId: number, signal: AbortSignal) {
   return parseIndividualPostResponse(data, postId)
 }
 
-/** Fetches comments for one post when an ID is supplied, or all comments otherwise. */
+/** Fetches comments for the requested posts using repeated postId parameters. */
 export async function fetchComments({
-  postId,
+  postIds,
   signal,
-}: FetchCommentsOptions = {}) {
-  const { data } = await client.get<unknown>('/comments', {
-    params: { postId },
-    signal,
-  })
+}: {
+  postIds: readonly number[]
+  signal: AbortSignal
+}) {
+  if (postIds.length === 0) return []
+
+  const params = new URLSearchParams()
+  for (const id of postIds) params.append('postId', String(id))
+  const { data } = await client.get<unknown>('/comments', { params, signal })
   return parseCommentsResponse(data)
 }
 

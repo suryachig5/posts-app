@@ -5,11 +5,14 @@ import type {
   QueryKey,
 } from '@tanstack/react-query'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 
-import type { Post, PostsPageResponse } from '../api/posts'
+import type { Comment, Post, PostsPageResponse } from '../api/posts'
 import { fetchComments, fetchIndividualPost } from '../api/posts'
 import { commentKeys, postKeys } from '../api/queryKeys'
-import { commentsListOptions, postsListOptions } from './usePostsList'
+import { useFavorites } from '../store/favorites'
+import { commentBatchOptions } from './useFeedComments'
+import { postsListOptions } from './usePostsList'
 
 /**
  * Returns separate queries for the post and its comments by post ID.
@@ -33,16 +36,44 @@ export function usePostDetails(postId: number) {
     ),
   })
 
+  const batch = client
+    .getQueryCache()
+    .findAll({ queryKey: commentKeys.batches() })
+    .filter((query) =>
+      (query.queryKey[2] as readonly number[]).includes(postId),
+    )
+    .sort((a, b) => b.state.dataUpdatedAt - a.state.dataUpdatedAt)[0]
+  const fetchDetailComments = (signal: AbortSignal) =>
+    fetchComments({ postIds: [postId], signal })
   const comments = useQuery({
     queryKey: commentKeys.byPost(postId),
     enabled,
-    ...reuseFeedData(
-      client,
-      commentsListOptions,
-      (comments) => comments.filter((comment) => comment.postId === postId),
-      (signal) => fetchComments({ postId, signal }),
-    ),
+    ...(batch
+      ? reuseFeedData(
+          client,
+          commentBatchOptions(batch.queryKey[2] as readonly number[]),
+          (items: Comment[]) =>
+            items.filter((comment) => comment.postId === postId),
+          fetchDetailComments,
+        )
+      : { queryFn: ({ signal }) => fetchDetailComments(signal) }),
   })
+  const saved = useFavorites((state) =>
+    state.favorites.some(({ id }) => id === postId),
+  )
+  const { data: commentData, dataUpdatedAt } = comments
+
+  useEffect(() => {
+    if (saved && commentData) {
+      useFavorites
+        .getState()
+        .saveCommentCounts(
+          new Map([
+            [postId, { count: commentData.length, updatedAt: dataUpdatedAt }],
+          ]),
+        )
+    }
+  }, [saved, postId, commentData, dataUpdatedAt])
 
   return { post, comments, enabled }
 }

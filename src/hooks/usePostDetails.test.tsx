@@ -10,8 +10,11 @@ import {
   secondPost,
 } from '../test/mockData'
 import { createQueryHarness } from '../test/queryHarness'
+import { commentBatchOptions } from './useFeedComments'
 import { usePostDetails } from './usePostDetails'
-import { commentsListOptions, postsListOptions } from './usePostsList'
+import { postsListOptions } from './usePostsList'
+
+const commentsListOptions = commentBatchOptions([1, 2])
 
 vi.mock('../api/posts')
 
@@ -78,7 +81,7 @@ describe('usePostDetails', () => {
     expect(result.current.post.data).toEqual(firstPost)
     expect(fetchPostMock).toHaveBeenCalledWith(1, expect.any(AbortSignal))
     expect(fetchCommentsMock).toHaveBeenCalledWith({
-      postId: 1,
+      postIds: [1],
       signal: expect.any(AbortSignal),
     })
     expect(fetchPostsMock).not.toHaveBeenCalled()

@@ -1,37 +1,13 @@
 import { queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 
-import type { Comment } from '../api/posts'
-import { fetchComments, fetchPosts, fetchPostsByPage } from '../api/posts'
-import { commentKeys, postKeys } from '../api/queryKeys'
+import { fetchPosts, fetchPostsByPage } from '../api/posts'
+import { postKeys } from '../api/queryKeys'
 
 /** Defines the shared query key and fetcher for the full post list. */
 export const postsListOptions = queryOptions({
   queryKey: postKeys.list(),
   queryFn: fetchPosts,
 })
-
-/** Defines the shared query key and fetcher for the full comment list. */
-export const commentsListOptions = queryOptions({
-  queryKey: commentKeys.list(),
-  queryFn: () => fetchComments(),
-})
-
-function groupCommentsByPostId(comments: Comment[]) {
-  const commentsByPostId = new Map<number, Comment[]>()
-
-  for (const comment of comments) {
-    const { postId } = comment
-    const postComments = commentsByPostId.get(postId)
-
-    if (postComments) {
-      postComments.push(comment)
-    } else {
-      commentsByPostId.set(postId, [comment])
-    }
-  }
-
-  return commentsByPostId
-}
 
 interface PostsListOptions {
   search: string
@@ -40,9 +16,9 @@ interface PostsListOptions {
   hasFavoritesWithoutPostDetails: boolean
 }
 
-const pageSize = 15
+export const POSTS_PAGE_SIZE = 15
 
-/** Loads post pages and comment counts, and looks up older favorites saved as IDs. */
+/** Loads post pages and looks up older favorites saved as IDs. */
 export function usePostsList(options: PostsListOptions) {
   const { search, userId, favoritesOnly, hasFavoritesWithoutPostDetails } =
     options
@@ -51,7 +27,7 @@ export function usePostsList(options: PostsListOptions) {
     queryFn: ({ pageParam, signal }) =>
       fetchPostsByPage({
         page: pageParam,
-        limit: pageSize,
+        limit: POSTS_PAGE_SIZE,
         search,
         userId,
         signal,
@@ -64,9 +40,5 @@ export function usePostsList(options: PostsListOptions) {
     ...postsListOptions,
     enabled: hasFavoritesWithoutPostDetails,
   })
-  const comments = useQuery({
-    ...commentsListOptions,
-    select: groupCommentsByPostId,
-  })
-  return { posts, comments, allPostsForFavorites }
+  return { posts, allPostsForFavorites }
 }

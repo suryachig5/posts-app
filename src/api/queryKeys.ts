@@ -7,9 +7,14 @@ export const postKeys = {
   detail: (postId: number) => ['posts', 'detail', postId] as const,
 }
 
-/** Builds the cache keys for all comments and for a single post's comments. */
+/** Builds the cache keys for batches of comments and for a single post's comments. */
 export const commentKeys = {
-  list: () => ['comments', 'list'] as const,
+  batches: () => ['comments', 'batch'] as const,
+  batch: (postIds: readonly number[]) =>
+    [
+      ...commentKeys.batches(),
+      [...new Set(postIds)].sort((a, b) => a - b),
+    ] as const,
   byPost: (postId: number) => ['comments', 'detail', postId] as const,
 }
 
