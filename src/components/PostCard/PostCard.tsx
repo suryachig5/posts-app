@@ -11,14 +11,15 @@ import styles from './PostCard.module.scss'
 /** Data used by both post card variants. */
 export interface PostCardProps {
   post: Post
+  authorName?: string
   commentCount?: number
   commentsFailed?: boolean
 }
 
 /** Renders a post link, favorite control, and comment count. */
 export function PostCard(props: PostCardProps) {
-  const { post, commentCount, commentsFailed } = props
-  const { id, title, body, userId } = post
+  const { post, authorName, commentCount, commentsFailed } = props
+  const { id, title, body } = post
 
   return (
     <article className={styles.card}>
@@ -28,9 +29,9 @@ export function PostCard(props: PostCardProps) {
             {title}
           </Link>
         </h3>
-        <FavoriteButton postId={id} title={title} />
+        <FavoriteButton post={post} />
       </div>
-      <p className={sharedStyles.postUser}>User {userId}</p>
+      {authorName && <p className={sharedStyles.postUser}>{authorName}</p>}
       <p className={styles.body}>{body}</p>
       <div className={styles.footer}>
         <CommentCount

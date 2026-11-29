@@ -15,6 +15,11 @@
   background: var(--surface);
   color: var(--text);
   text-align: start;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+  }
 }
 .trigger {
   height: 100%;
@@ -25,13 +30,17 @@
   }
 }
 .options {
-  --dropdown-shadow: 0 4px 12px var(--overlay-shadow);
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   position: absolute;
   z-index: 1;
-  inset: calc(100% + var(--space-1)) 0 auto;
-  max-height: min(16rem, 45vh);
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: calc(100vw - 2 * var(--page-gutter));
+  max-block-size: 70dvh;
   overflow-y: auto;
   margin: 0;
   padding: var(--space-1);
@@ -39,11 +48,10 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--dropdown-shadow);
+  box-shadow: 0 4px 12px var(--overlay-shadow);
 }
 .option {
   border: 0;
-  white-space: nowrap;
 
   &[aria-pressed='true'],
   &:focus-visible {

@@ -13,7 +13,10 @@ it('should forward search, clear, and filter changes from the feed controls', as
     <FeedControls
       showCompactTitle
       pinned
-      userIds={[1, 2]}
+      userOptions={[
+        { value: '1', label: 'Leanne Graham' },
+        { value: '2', label: 'Ervin Howell' },
+      ]}
       userId={null}
       onChangeUser={onChangeUser}
       search="apple"
@@ -25,7 +28,7 @@ it('should forward search, clear, and filter changes from the feed controls', as
   await user.click(
     screen.getByRole('button', { name: 'Filter by user: All users' }),
   )
-  await user.click(screen.getByRole('button', { name: 'User 2' }))
+  await user.click(screen.getByRole('button', { name: 'Ervin Howell' }))
   expect(onChangeUser).toHaveBeenLastCalledWith(2)
   fireEvent.change(screen.getByRole('searchbox'), {
     target: { value: 'orange' },
@@ -44,8 +47,8 @@ it('should forward search, clear, and filter changes from the feed controls', as
 it.each([
   [false, null, 'Search posts…'],
   [true, null, 'Search favorite posts…'],
-  [false, 2, 'Search posts by User 2…'],
-  [true, 2, 'Search favorite posts by User 2…'],
+  [false, 2, 'Search posts by Ervin Howell…'],
+  [true, 2, 'Search favorite posts by Ervin Howell…'],
 ])(
   'should show the search scope for Favorites %s and user %s',
   (favoritesOnly, userId, placeholder) => {
@@ -53,7 +56,7 @@ it.each([
       <FeedControls
         showCompactTitle={false}
         pinned={false}
-        userIds={[2]}
+        userOptions={[{ value: '2', label: 'Ervin Howell' }]}
         userId={userId}
         onChangeUser={vi.fn()}
         search=""

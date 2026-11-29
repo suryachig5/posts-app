@@ -15,9 +15,10 @@ interface RetryAction {
 
 interface PostResultsProps {
   resultsRef: Ref<HTMLElement>
+  authorNames?: ReadonlyMap<number, string>
   onReset?: () => void
   filters: {
-    userId: number | null
+    userName?: string
     favoritesOnly: boolean
     normalizedSearchValue: string
   }
@@ -34,6 +35,7 @@ interface PostResultsProps {
 
 interface PostResultsListProps {
   posts: Post[]
+  authorNames?: ReadonlyMap<number, string>
   getCommentCount: PostResultsProps['comments']['getCount']
   commentsFailed: boolean
   normalizedSearchValue: string
@@ -41,12 +43,12 @@ interface PostResultsListProps {
 }
 
 /**
- * Shows the post cards and result count. Shows placeholders while posts load,
+ * Shows the post cards. Shows placeholders while posts load,
  * a message when there are no results, and a retry button if a request fails.
  */
 export function PostResults(props: PostResultsProps) {
-  const { filters, posts, comments, resultsRef, onReset } = props
-  const { favoritesOnly, normalizedSearchValue, userId } = filters
+  const { filters, posts, comments, resultsRef, authorNames, onReset } = props
+  const { favoritesOnly, normalizedSearchValue, userName } = filters
   const {
     visible: visiblePosts,
     loading: loadingPosts,
@@ -58,23 +60,15 @@ export function PostResults(props: PostResultsProps) {
   return (
     <section ref={resultsRef} aria-labelledby="feed-heading">
       <div className={sharedStyles.sectionHeading}>
-        <h2 id="feed-heading">{getFeedHeading(favoritesOnly, userId)}</h2>
-        {visiblePosts && (
-          <div className={styles.resultActions}>
-            <span className={sharedStyles.resultCount} role="status">
-              {visiblePosts.length}{' '}
-              {visiblePosts.length === 1 ? 'post' : 'posts'}
-            </span>
-            {onReset && (
-              <button
-                className={sharedStyles.textButton}
-                type="button"
-                onClick={onReset}
-              >
-                Reset filters
-              </button>
-            )}
-          </div>
+        <h2 id="feed-heading">{getFeedHeading(favoritesOnly, userName)}</h2>
+        {visiblePosts && onReset && (
+          <button
+            className={sharedStyles.textButton}
+            type="button"
+            onClick={onReset}
+          >
+            Reset filters
+          </button>
         )}
       </div>
       {retryComments && visiblePosts && (
@@ -95,6 +89,7 @@ export function PostResults(props: PostResultsProps) {
       {visiblePosts && (
         <PostResultsList
           posts={visiblePosts}
+          authorNames={authorNames}
           getCommentCount={getCommentCount}
           commentsFailed={commentsFailed}
           normalizedSearchValue={normalizedSearchValue}
@@ -105,15 +100,15 @@ export function PostResults(props: PostResultsProps) {
   )
 }
 
-function getFeedHeading(favoritesOnly: boolean, userId: number | null) {
+function getFeedHeading(favoritesOnly: boolean, userName?: string) {
   let heading: string
 
   if (favoritesOnly) {
     heading = 'Favorite posts'
-  } else if (userId === null) {
+  } else if (!userName) {
     heading = 'All posts'
   } else {
-    heading = `Posts by User ${userId}`
+    heading = `Posts by ${userName}`
   }
 
   return heading
@@ -122,6 +117,7 @@ function getFeedHeading(favoritesOnly: boolean, userId: number | null) {
 function PostResultsList(props: PostResultsListProps) {
   const {
     posts,
+    authorNames,
     getCommentCount,
     commentsFailed,
     normalizedSearchValue,
@@ -141,6 +137,7 @@ function PostResultsList(props: PostResultsListProps) {
         <li key={post.id}>
           <PostCard
             post={post}
+            authorName={authorNames?.get(post.userId)}
             commentCount={getCommentCount(post.id)}
             commentsFailed={commentsFailed}
           />

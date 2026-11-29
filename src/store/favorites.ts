@@ -1,30 +1,59 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-interface FavoritesState {
-  favoriteIds: number[]
-  toggleFavorite: (postId: number) => void
+import type { Post } from '../api/posts'
+
+export interface Favorite {
+  id: number
+  post?: Post
 }
 
-/**
- * Persists favorite post IDs in localStorage so saved posts survive a reload.
- * Storing only IDs keeps the saved list independent of cached post content,
- * which the feed reads from TanStack Query.
- */
+interface FavoritesState {
+  favorites: Favorite[]
+  toggleFavorite: (post: Post) => void
+  restoreFavoritePostDetails: (posts: Post[]) => void
+}
+
+/** Saves favorite posts locally so they can be shown before the feed loads. */
 export const useFavorites = create<FavoritesState>()(
   persist(
-    (set) => ({
-      favoriteIds: [],
-      toggleFavorite: (postId) =>
-        set(({ favoriteIds }) => ({
-          favoriteIds: favoriteIds.includes(postId)
-            ? favoriteIds.filter((id) => id !== postId)
-            : [postId, ...favoriteIds],
+    (set, get) => ({
+      favorites: [],
+      toggleFavorite: (post) =>
+        set(({ favorites }) => ({
+          favorites: favorites.some(({ id }) => id === post.id)
+            ? favorites.filter(({ id }) => id !== post.id)
+            : [{ id: post.id, post }, ...favorites],
         })),
+      restoreFavoritePostDetails: (posts) => {
+        const { favorites } = get()
+        const missing = favorites.filter(({ post }) => !post)
+        if (missing.length === 0) return
+
+        const postsById = new Map(posts.map((post) => [post.id, post]))
+        if (!missing.some(({ id }) => postsById.has(id))) return
+
+        set({
+          favorites: favorites.map((favorite) => {
+            const post = favorite.post ?? postsById.get(favorite.id)
+            return post ? { id: favorite.id, post } : favorite
+          }),
+        })
+      },
     }),
     {
       name: 'posts-app-favorites',
-      partialize: ({ favoriteIds }) => ({ favoriteIds }),
+      version: 1,
+      partialize: ({ favorites }) => ({ favorites }),
+      migrate: (stored) => {
+        const { favoriteIds } = (stored ?? {}) as { favoriteIds?: unknown }
+        const ids = Array.isArray(favoriteIds) ? favoriteIds : []
+        return {
+          favorites: ids
+            .filter((id): id is number => Number.isSafeInteger(id))
+            .map((id) => ({ id })),
+        }
+      },
     },
   ),
 )

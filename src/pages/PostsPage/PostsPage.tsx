@@ -1,126 +1,96 @@
 import { FavoritesPreview } from '../../components/FavoritesPreview/FavoritesPreview'
 import { FeedControls } from '../../components/FeedControls/FeedControls'
+import { MorePostsLoader } from '../../components/MorePostsLoader/MorePostsLoader'
 import { PostResults } from '../../components/PostResults/PostResults'
-import { getPostsPageDisplayData } from '../../helpers/getPostsPageDisplayData'
-import { usePostsList } from '../../hooks/usePostsList'
+import { usePostsFeed } from '../../hooks/usePostsFeed'
 import { useStickyControls } from '../../hooks/useStickyControls'
-import { useFavorites } from '../../store/favorites'
-import { useFeedFilter } from '../../store/feedFilter'
 
 import styles from './PostsPage.module.scss'
 
 /** Renders the post feed, search and filters, and a preview of saved posts. */
 export function PostsPage() {
-  const { posts, comments } = usePostsList()
-  const favoriteIds = useFavorites((state) => state.favoriteIds)
-  const {
-    resetFilters,
-    search,
-    setSearch,
-    favoritesOnly,
-    setFavoritesOnly,
-    userId,
-    setUserId,
-  } = useFeedFilter()
-  const {
-    controlsRef,
-    resultsRef,
-    headingRef,
-    controlsMarkerRef,
-    showCompactTitle,
-    controlsPinned,
-  } = useStickyControls(search, favoritesOnly, userId)
-  const entries = posts.data ?? []
-  const {
-    favoritePosts,
-    normalizedSearchValue,
-    selectedUserId,
-    showPreview,
-    userIds,
-    visiblePosts,
-  } = getPostsPageDisplayData({
-    entries,
-    favoriteIds,
+  const feed = usePostsFeed()
+  const { search, favoritesOnly, userId } = feed.filters
+  const sticky = useStickyControls(
     search,
     favoritesOnly,
     userId,
-  })
-  const commentsFailed = comments.isError && !comments.data
+    feed.results.loading,
+  )
 
   return (
     <>
-      <div className={styles.heading} ref={headingRef}>
+      <div className={styles.heading} ref={sticky.headingRef}>
         <h1>Posts</h1>
       </div>
       <div
         className={styles.marker}
-        ref={controlsMarkerRef}
+        ref={sticky.controlsMarkerRef}
         aria-hidden="true"
       />
-      {entries.length > 0 && <FeedControls {...getFeedControlsProps()} />}
-      {showPreview && <FavoritesPreview {...getFavoritesPreviewProps()} />}
+      {feed.showFeedControls && <FeedControls {...getFeedControlsProps()} />}
+      {feed.showFavoritesPreview && (
+        <FavoritesPreview {...getFavoritesPreviewProps()} />
+      )}
       <PostResults {...getPostResultsProps()} />
+      {feed.pagination.hasMorePosts && (
+        <MorePostsLoader {...getMorePostsLoaderProps()} />
+      )}
     </>
   )
 
   function getFeedControlsProps() {
     return {
-      controlsRef,
-      showCompactTitle,
-      pinned: controlsPinned,
-      userIds,
-      userId: selectedUserId,
-      onChangeUser: setUserId,
+      controlsRef: sticky.controlsRef,
+      showCompactTitle: sticky.showCompactTitle,
+      pinned: sticky.controlsPinned,
+      userOptions: feed.userOptions,
+      userId: feed.selectedUserId,
+      onChangeUser: feed.filters.setUserId,
       search,
       favoritesOnly,
-      onSearch: setSearch,
-      onChangeFilter: setFavoritesOnly,
+      onSearch: feed.filters.setSearch,
+      onChangeFilter: feed.filters.setFavoritesOnly,
     }
   }
 
   function getFavoritesPreviewProps() {
     return {
-      posts: favoritePosts,
-      commentsFailed,
-      getCommentCount,
+      posts: feed.favoritePosts,
+      authorNames: feed.authorNames,
+      commentsFailed: Boolean(feed.comments.retry),
+      getCommentCount: feed.comments.getCount,
       showAll: showAllFavorites,
     }
   }
 
   function getPostResultsProps() {
     return {
-      resultsRef,
+      resultsRef: sticky.resultsRef,
+      authorNames: feed.authorNames,
       onReset:
         search !== '' || favoritesOnly || userId !== null
-          ? resetFilters
+          ? feed.filters.resetFilters
           : undefined,
       filters: {
-        userId: selectedUserId,
+        userName:
+          feed.selectedUserId === null
+            ? undefined
+            : feed.authorNames.get(feed.selectedUserId),
         favoritesOnly,
-        normalizedSearchValue,
+        normalizedSearchValue: feed.normalizedSearchValue,
       },
-      posts: {
-        visible: posts.data ? visiblePosts : undefined,
-        loading: posts.isPending,
-        retry:
-          posts.isError && !posts.data
-            ? { run: posts.refetch, pending: posts.isFetching }
-            : undefined,
-      },
-      comments: {
-        getCount: getCommentCount,
-        retry: commentsFailed
-          ? { run: comments.refetch, pending: comments.isFetching }
-          : undefined,
-      },
+      posts: feed.results,
+      comments: feed.comments,
     }
   }
 
-  function getCommentCount(postId: number) {
-    return comments.data ? (comments.data.get(postId)?.length ?? 0) : undefined
+  function getMorePostsLoaderProps() {
+    const { canLoadNextPage, failed, loading, loadNextPage } = feed.pagination
+    return { canLoadNextPage, failed, loading, loadNextPage }
   }
 
   function showAllFavorites() {
-    setFavoritesOnly(true)
+    feed.filters.setFavoritesOnly(true)
   }
 }

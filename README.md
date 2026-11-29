@@ -34,27 +34,27 @@ npm run dev
 - `components/LoadingSkeletons/` contains the loading placeholders and shimmer styles.
 - `hooks/` defines the TanStack Query calls and cache reuse.
 - `api/` contains the Axios REST client, response validation, and shared query keys.
-- `store/` defines the Zustand stores for search, filters, and favorite post IDs.
+- `store/` defines the Zustand stores for search, filters, and saved posts.
 - `styles/` contains shared design tokens and base styles.
 
 ## State and data flow
 
-**TanStack Query owns server state.** The feed fetches posts and comments in parallel and renders posts as soon as they arrive. Comment counts come from grouping comments by post ID. The detail page reuses cached feed data when available. A direct visit with an empty cache fetches only the selected post and its comments.
+**TanStack Query owns server state.** The feed fetches its first page of 15 posts and the comment list in parallel. More posts load automatically as the reader approaches the end of the list. Comment counts come from grouping comments by post ID. The detail page reuses cached feed data when available. A direct visit with an empty cache fetches the selected post and its comments, plus the shared user directory for the author name.
 
-**Zustand owns client state.** Search text, active filters, and favorite post IDs live in Zustand. Search and filters stay in memory during navigation. Favorite IDs are saved in `localStorage` so favorites survive a browser restart. The feed applies search and filters locally to the posts in the query cache.
+**Zustand owns client state.** Search text, active filters, and saved posts live in Zustand. Search and filters stay in memory during navigation. Favorites are stored in `localStorage` with their title, body, and author ID, so they can be shown even before their posts are loaded from the feed. Search and user filtering run on the server in All posts and locally in Favorites.
 
-**How post details reuse feed data.** The post and its comments load independently. When the feed already has either one, the detail page can reuse it without resetting its freshness timer. If the corresponding feed request is still running, the detail page waits for it and makes a request for just that post or its comments if it still needs the data. Waiting avoids duplicate requests, but a slow request for all comments can delay the selected post’s thread. For a larger feed, the API could include comment counts with each post so the app can fetch full threads only when opened.
+**How post details reuse feed data.** The post and its comments load independently. When the feed already has either one, the detail page can reuse it without resetting its freshness timer. Opening a post reuses its cached content without requesting it again on mount. The detail page can also wait for an in-flight request for all comments. It requests the individual post or thread when the needed data is unavailable. Waiting avoids duplicate comment requests, but a slow request for all comments can delay the selected post’s thread. For a larger feed, the API could include comment counts with each post so the app can fetch full threads only when opened.
 
 **Filter navigation trade-off.** Filters are kept in Zustand so typing and changing filters leave the URL and browser history alone. As a result, filtered views cannot be shared by URL, and Back returns to the previous page in the history. If shareable views become a requirement, the URL can own search and filters while Zustand continues to own saved favorites.
 
 **API validation.** Axios responses are checked at the API boundary before they enter the query cache. Malformed payloads follow the existing error and retry paths.
 
-The user dropdown is built from the posts’ user IDs. In Favorites, it lists users with saved posts. “More posts by this user” opens the filtered feed, and “Reset filters” clears all active filters.
+The user dropdown uses the API’s user list, so it includes authors outside the loaded pages. In Favorites, it lists users with saved posts. “More posts by this user” opens the filtered feed, and “Reset filters” clears all active filters.
 
 ## Scaling the feed
 
 - **Comment counts.** The JSONPlaceholder post payload has no comment count, so the feed fetches the roughly 500 comments in one request and groups them by post ID. That keeps counts available without making a request for each card, at the cost of downloading comment bodies on the feed. With a backend we control, each paginated post would include its comment count and the detail route would fetch the selected thread on demand.
-- **Pagination and search.** At 100 posts, local search provides immediate results and the complete list is small enough to render. If the feed grows, we can check how it loads, searches, and scrolls on a lower-end phone. Cursor pagination would shrink the initial download, and server-side search would still let users find posts beyond the pages they’ve loaded. We could debounce those requests so typing doesn’t send one per keystroke. If keeping more cards on screen starts to slow scrolling, we can render just the cards in and around the viewport.
+- **Pagination and search.** JSONPlaceholder handles page-based pagination and search. The feed waits briefly after typing, then requests the first page for the new term.
 
 ## Component conventions
 

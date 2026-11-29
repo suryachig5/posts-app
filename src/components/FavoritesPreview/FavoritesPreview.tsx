@@ -9,6 +9,7 @@ import styles from './FavoritesPreview.module.scss'
 
 interface FavoritesPreviewProps {
   posts: Post[]
+  authorNames?: ReadonlyMap<number, string>
   commentsFailed: boolean
   getCommentCount: (postId: number) => number | undefined
   showAll: () => void
@@ -20,6 +21,7 @@ const previewLimit = 4
 export function FavoritesPreview(props: FavoritesPreviewProps) {
   const {
     posts: favoritePosts,
+    authorNames,
     commentsFailed,
     getCommentCount,
     showAll,
@@ -47,6 +49,7 @@ export function FavoritesPreview(props: FavoritesPreviewProps) {
           <CompactPostCard
             key={post.id}
             post={post}
+            authorName={authorNames?.get(post.userId)}
             commentCount={getCommentCount(post.id)}
             commentsFailed={commentsFailed}
           />

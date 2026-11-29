@@ -7,19 +7,21 @@ import { firstPost } from '../../test/mockData'
 import { FavoriteButton } from './FavoriteButton'
 
 beforeEach(() => {
-  useFavorites.setState({ favoriteIds: [] })
+  useFavorites.setState({ favorites: [] })
 })
 
 it('should toggle the favorite button and its accessible pressed state', async () => {
   const user = userEvent.setup()
-  render(<FavoriteButton postId={1} title={firstPost.title} />)
+  render(<FavoriteButton post={firstPost} />)
   const button = screen.getByRole('button', {
     name: 'Favorite: First post',
     pressed: false,
   })
   await user.click(button)
   expect(button.getAttribute('aria-pressed')).toBe('true')
-  expect(useFavorites.getState().favoriteIds).toEqual([1])
+  expect(useFavorites.getState().favorites).toEqual([
+    { id: firstPost.id, post: firstPost },
+  ])
   await user.click(button)
   expect(button.getAttribute('aria-pressed')).toBe('false')
 })

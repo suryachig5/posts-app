@@ -10,13 +10,3 @@
     scroll-margin-top: 5rem;
   }
 }
-.resultActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0 var(--space-3);
-  min-height: var(--touch);
-  max-width: 100%;
-  margin-inline-start: auto;
-}

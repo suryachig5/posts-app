@@ -7,6 +7,7 @@ import {
   parseIndividualPostResponse,
   parsePostsResponse,
 } from './helpers/postResponseParsers'
+import { parseUsersResponse } from './helpers/userResponseParsers'
 
 /** A post returned by the posts API. */
 export interface Post {
@@ -25,6 +26,19 @@ export interface Comment {
   body: string
 }
 
+export interface PostsPageResponse {
+  posts: Post[]
+  nextPage: number | undefined
+}
+
+interface FetchPostsByPageOptions {
+  page: number
+  limit: number
+  search: string
+  userId: number | null
+  signal: AbortSignal
+}
+
 interface FetchCommentsOptions {
   postId?: number
   signal?: AbortSignal
@@ -39,6 +53,37 @@ const client = axios.create({
 export async function fetchPosts() {
   const { data } = await client.get<unknown>('/posts')
   return parsePostsResponse(data)
+}
+
+/** Fetches one page of posts with optional server-side search and user filtering. */
+export async function fetchPostsByPage(
+  options: FetchPostsByPageOptions,
+): Promise<PostsPageResponse> {
+  const { page, limit, search, userId, signal } = options
+  const { data, headers } = await client.get<unknown>('/posts', {
+    params: {
+      _page: page,
+      _limit: limit,
+      q: search || undefined,
+      userId: userId ?? undefined,
+    },
+    signal,
+  })
+  const posts = parsePostsResponse(data)
+  const count = headers?.['x-total-count']
+  const totalPostsCount =
+    typeof count === 'string' && count.trim() ? Number(count) : NaN
+  const hasMore =
+    posts.length === limit &&
+    (!Number.isSafeInteger(totalPostsCount) || page * limit < totalPostsCount)
+
+  return { posts, nextPage: hasMore ? page + 1 : undefined }
+}
+
+/** Fetches names and IDs for the feed filter, including users outside the current page. */
+export async function fetchUsers({ signal }: { signal: AbortSignal }) {
+  const { data } = await client.get<unknown>('/users', { signal })
+  return parseUsersResponse(data)
 }
 
 /** Fetches a single post by ID and supports request cancellation. */

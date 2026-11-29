@@ -9,7 +9,7 @@ const posts = [firstPost, otherUserPost]
 it('should preserve saved order and ignore missing favorite IDs', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favoriteIds: [2, 100, 1],
+    favorites: [{ id: 2 }, { id: 100 }, { id: 1 }],
     search: '',
     favoritesOnly: false,
     userId: null,
@@ -23,7 +23,7 @@ it('should preserve saved order and ignore missing favorite IDs', () => {
 it('should show favorites from every user while filtering All posts by user', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favoriteIds: [2, 1],
+    favorites: [{ id: 2 }, { id: 1 }],
     search: '',
     favoritesOnly: false,
     userId: 1,
@@ -37,7 +37,7 @@ it('should show favorites from every user while filtering All posts by user', ()
 it('should search saved posts by the selected user', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favoriteIds: [1, 2],
+    favorites: [{ id: 1 }, { id: 2 }],
     search: ' ORANGE ',
     favoritesOnly: true,
     userId: 2,
@@ -51,7 +51,7 @@ it('should search saved posts by the selected user', () => {
 it('should use all available favorites when the selected user has none', () => {
   const feed = getPostsPageDisplayData({
     entries: posts,
-    favoriteIds: [1],
+    favorites: [{ id: 1 }],
     search: '',
     favoritesOnly: true,
     userId: 2,
@@ -60,4 +60,16 @@ it('should use all available favorites when the selected user has none', () => {
   expect(feed.userIds).toEqual([1])
   expect(feed.selectedUserId).toBeNull()
   expect(feed.visiblePosts).toEqual([firstPost])
+})
+
+it('should show a saved snapshot when the post is missing from the feed', () => {
+  const feed = getPostsPageDisplayData({
+    entries: [firstPost],
+    favorites: [{ id: otherUserPost.id, post: otherUserPost }],
+    search: 'orange',
+    favoritesOnly: true,
+    userId: 2,
+  })
+
+  expect(feed.visiblePosts).toEqual([otherUserPost])
 })

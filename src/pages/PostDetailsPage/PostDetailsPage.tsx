@@ -9,6 +9,7 @@ import { CommentListSkeleton } from '../../components/LoadingSkeletons/CommentLi
 import { PostDetailsSkeleton } from '../../components/LoadingSkeletons/PostDetailsSkeleton'
 import { RetryNotice } from '../../components/RetryNotice/RetryNotice'
 import { usePostDetails } from '../../hooks/usePostDetails'
+import { useUsers } from '../../hooks/useUsers'
 import { useFeedFilter } from '../../store/feedFilter'
 import { PostDetailsLayout } from './PostDetailsLayout'
 
@@ -71,7 +72,9 @@ function PostDetailsContent({ postId }: { postId: number }) {
 }
 
 function PostArticle({ post }: PostArticleProps) {
-  const { id, title, body, userId } = post
+  const { title, body, userId } = post
+  const { data: users } = useUsers()
+  const authorName = users?.find(({ id }) => id === userId)?.name
   const navigate = useNavigate()
   const showPostsByUser = useFeedFilter((state) => state.showPostsByUser)
 
@@ -79,9 +82,11 @@ function PostArticle({ post }: PostArticleProps) {
     <article className={styles.card}>
       <div className={styles.heading}>
         <h1>{title}</h1>
-        <FavoriteButton postId={id} title={title} />
+        <FavoriteButton post={post} />
       </div>
-      <p className={sharedStyles.postUser}>Posted by User {userId}</p>
+      {authorName && (
+        <p className={sharedStyles.postUser}>Posted by {authorName}</p>
+      )}
       <p className={styles.body}>{body}</p>
       <button
         className={sharedStyles.textButton}

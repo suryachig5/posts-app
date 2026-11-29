@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fetchComments, fetchPosts } from '../api/posts'
+import { fetchComments, fetchPostsByPage } from '../api/posts'
 import {
   firstComment,
   firstPost,
@@ -13,11 +13,14 @@ import { usePostsList } from './usePostsList'
 
 vi.mock('../api/posts')
 
-const fetchPostsMock = vi.mocked(fetchPosts)
+const fetchPostsMock = vi.mocked(fetchPostsByPage)
 const fetchCommentsMock = vi.mocked(fetchComments)
 
 beforeEach(() => {
-  fetchPostsMock.mockResolvedValue([firstPost, secondPost])
+  fetchPostsMock.mockResolvedValue({
+    posts: [firstPost, secondPost],
+    nextPage: undefined,
+  })
   fetchCommentsMock.mockResolvedValue([firstComment])
 })
 
@@ -34,10 +37,22 @@ describe('usePostsList', () => {
       secondComment,
       anotherComment,
     ])
-    const { result } = renderHook(usePostsList, { wrapper })
+    const { result } = renderHook(
+      () =>
+        usePostsList({
+          search: '',
+          userId: null,
+          favoritesOnly: false,
+          hasFavoritesWithoutPostDetails: false,
+        }),
+      { wrapper },
+    )
 
     await waitFor(() =>
-      expect(result.current.posts.data).toEqual([firstPost, secondPost]),
+      expect(result.current.posts.data?.pages[0]?.posts).toEqual([
+        firstPost,
+        secondPost,
+      ]),
     )
     await waitFor(() =>
       expect(result.current.comments.data).toEqual(
@@ -53,8 +68,20 @@ describe('usePostsList', () => {
   it('should keep posts available when comments fail', async () => {
     const { wrapper } = createQueryHarness()
     fetchCommentsMock.mockRejectedValue(new Error('Offline'))
-    const { result } = renderHook(usePostsList, { wrapper })
+    const { result } = renderHook(
+      () =>
+        usePostsList({
+          search: '',
+          userId: null,
+          favoritesOnly: false,
+          hasFavoritesWithoutPostDetails: false,
+        }),
+      { wrapper },
+    )
     await waitFor(() => expect(result.current.comments.isError).toBe(true))
-    expect(result.current.posts.data).toEqual([firstPost, secondPost])
+    expect(result.current.posts.data?.pages[0]?.posts).toEqual([
+      firstPost,
+      secondPost,
+    ])
   })
 })

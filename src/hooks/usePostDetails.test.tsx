@@ -2,6 +2,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fetchComments, fetchIndividualPost, fetchPosts } from '../api/posts'
+import { postKeys } from '../api/queryKeys'
 import {
   firstComment,
   firstPost,
@@ -42,6 +43,30 @@ describe('usePostDetails', () => {
     expect(result.current.comments.data).toEqual([firstComment])
     expect(fetchPostMock).not.toHaveBeenCalled()
     expect(fetchCommentsMock).not.toHaveBeenCalled()
+  })
+
+  it('should reuse a stale post from a cached feed page without a request on mount', () => {
+    const { client, wrapper } = createQueryHarness()
+    client.setDefaultOptions({ queries: { staleTime: 0, retry: false } })
+    const updatedAt = Date.now() - 1000
+    client.setQueryData(
+      postKeys.paged('apple', null),
+      {
+        pages: [{ posts: [firstPost] }],
+        pageParams: [1],
+      },
+      { updatedAt },
+    )
+
+    const { result } = renderHook(() => usePostDetails(firstPost.id), {
+      wrapper,
+    })
+
+    expect(result.current.post.data).toEqual(firstPost)
+    expect(result.current.post.dataUpdatedAt).toBe(updatedAt)
+    expect(result.current.post.isStale).toBe(true)
+    expect(result.current.post.isFetching).toBe(false)
+    expect(fetchPostMock).not.toHaveBeenCalled()
   })
 
   it('should start detail requests when the feed cache is empty', async () => {

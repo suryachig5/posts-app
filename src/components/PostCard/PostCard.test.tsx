@@ -7,7 +7,7 @@ import { firstPost } from '../../test/mockData'
 import { PostCard } from './PostCard'
 
 beforeEach(() => {
-  useFavorites.setState({ favoriteIds: [] })
+  useFavorites.setState({ favorites: [] })
 })
 
 it('should show the post link, body, and comment count', () => {

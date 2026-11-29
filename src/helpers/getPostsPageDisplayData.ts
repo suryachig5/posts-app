@@ -1,22 +1,23 @@
 import type { Post } from '../api/posts'
+import type { Favorite } from '../store/favorites'
 
 interface PostsPageDisplayOptions {
   entries: Post[]
-  favoriteIds: number[]
+  favorites: Favorite[]
   search: string
   favoritesOnly: boolean
   userId: number | null
 }
 
 /**
- * Takes the loaded posts, favorite IDs, search text, and selected filters.
+ * Takes the loaded posts, saved favorites, search text, and selected filters.
  * Returns the matching posts, the user dropdown options, and the favorites
  * to preview, along with whether the preview should appear.
  */
 export function getPostsPageDisplayData(options: PostsPageDisplayOptions) {
-  const { entries, favoriteIds, search, favoritesOnly, userId } = options
+  const { entries, favorites, search, favoritesOnly, userId } = options
   const normalizedSearchValue = search.trim().toLowerCase()
-  const favoritePosts = getFavoritePosts(entries, favoriteIds)
+  const favoritePosts = getFavoritePosts(entries, favorites)
   const scopedPosts = favoritesOnly ? favoritePosts : entries
   const userIds = getUserIds(scopedPosts)
   const selectedUserId =
@@ -44,10 +45,10 @@ function getUserIds(posts: Post[]) {
   )
 }
 
-function getFavoritePosts(posts: Post[], favoriteIds: number[]) {
+function getFavoritePosts(posts: Post[], favorites: Favorite[]) {
   const postById = new Map(posts.map((post) => [post.id, post]))
-  return favoriteIds
-    .map((id) => postById.get(id))
+  return favorites
+    .map(({ id, post }) => postById.get(id) ?? post)
     .filter((post) => post !== undefined)
 }
 

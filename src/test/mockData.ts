@@ -23,3 +23,8 @@ export const firstComment: Comment = {
 }
 
 export const secondComment: Comment = { ...firstComment, id: 11, postId: 2 }
+
+export const mockUsers = [
+  { id: 1, name: 'Leanne Graham' },
+  { id: 2, name: 'Ervin Howell' },
+]

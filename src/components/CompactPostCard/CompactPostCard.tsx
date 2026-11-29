@@ -8,8 +8,8 @@ import styles from './CompactPostCard.module.scss'
 
 /** Renders a compact post preview for the Favorites lane. */
 export function CompactPostCard(props: PostCardProps) {
-  const { post, commentCount, commentsFailed } = props
-  const { id, title, userId } = post
+  const { post, authorName, commentCount, commentsFailed } = props
+  const { id, title } = post
 
   return (
     <article className={styles.card}>
@@ -19,14 +19,14 @@ export function CompactPostCard(props: PostCardProps) {
             <span className={styles.title}>{title}</span>
           </Link>
         </h3>
-        <p className={styles.author}>User {userId}</p>
+        {authorName && <p className={styles.author}>{authorName}</p>}
       </div>
       <div className={styles.footer}>
         <CommentCount
           commentCount={commentCount}
           commentsFailed={commentsFailed}
         />
-        <FavoriteButton postId={id} title={title} />
+        <FavoriteButton post={post} />
       </div>
     </article>
   )

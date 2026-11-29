@@ -7,7 +7,7 @@ import { firstPost } from '../../test/mockData'
 import { PostResults } from './PostResults'
 
 const defaultProps = {
-  filters: { favoritesOnly: false, normalizedSearchValue: '', userId: null },
+  filters: { favoritesOnly: false, normalizedSearchValue: '' },
   posts: { loading: false },
   comments: { getCount: () => 3 },
   resultsRef: null,
@@ -27,14 +27,16 @@ it('should show the filtered post, its comment count, and a reset action', async
     <PostResults
       {...defaultProps}
       onReset={onReset}
-      filters={{ ...defaultProps.filters, userId: firstPost.userId }}
+      filters={{ ...defaultProps.filters, userName: 'Leanne Graham' }}
       posts={{ loading: false, visible: [firstPost] }}
     />,
     { wrapper: MemoryRouter },
   )
 
-  expect(screen.getByRole('heading', { name: 'Posts by User 1' })).toBeTruthy()
-  expect(screen.getByRole('status').textContent).toBe('1 post')
+  expect(
+    screen.getByRole('heading', { name: 'Posts by Leanne Graham' }),
+  ).toBeTruthy()
+  expect(screen.queryByText('1 post')).toBeNull()
   expect(screen.getByText(firstPost.body)).toBeTruthy()
   expect(screen.getByText('3 comments')).toBeTruthy()
 

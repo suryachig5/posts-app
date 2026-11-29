@@ -5,6 +5,7 @@ export function useStickyControls(
   search: string,
   favoritesOnly: boolean,
   userId: number | null,
+  resultsLoading: boolean,
 ) {
   const controlsRef = useRef<HTMLDivElement>(null)
   const resultsRef = useRef<HTMLElement>(null)
@@ -32,25 +33,35 @@ export function useStickyControls(
   }, [])
 
   const previousFilters = useRef({ search, favoritesOnly, userId })
+  const alignResultsAfterLoad = useRef(false)
+
   useLayoutEffect(() => {
     const previous = previousFilters.current
     previousFilters.current = { search, favoritesOnly, userId }
-    if (
-      previous.search === search &&
-      previous.favoritesOnly === favoritesOnly &&
-      previous.userId === userId
-    )
-      return
+    const filtersChanged =
+      previous.search !== search ||
+      previous.favoritesOnly !== favoritesOnly ||
+      previous.userId !== userId
+    const alignAfterLoad = !resultsLoading && alignResultsAfterLoad.current
+
+    if (!filtersChanged && !alignAfterLoad) return
 
     const controls = controlsRef.current
     const results = resultsRef.current
     if (!controls || !results) return
 
     const offset = results.getBoundingClientRect().top - controls.offsetHeight
-    if (offset < -1) {
+    if (filtersChanged && resultsLoading && (offset < -1 || controlsPinned)) {
+      alignResultsAfterLoad.current = true
+    }
+
+    if (!resultsLoading) alignResultsAfterLoad.current = false
+
+    const needsAlignment = alignAfterLoad ? Math.abs(offset) > 1 : offset < -1
+    if (needsAlignment) {
       window.scrollTo({ top: window.scrollY + offset, behavior: 'instant' })
     }
-  }, [search, favoritesOnly, userId])
+  }, [search, favoritesOnly, userId, resultsLoading, controlsPinned])
   return {
     controlsRef,
     resultsRef,

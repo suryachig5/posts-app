@@ -11,7 +11,7 @@ interface FeedControlsProps {
   controlsRef?: Ref<HTMLDivElement>
   showCompactTitle: boolean
   pinned: boolean
-  userIds: number[]
+  userOptions: { value: string; label: string }[]
   userId: number | null
   onChangeUser: (userId: number | null) => void
   search: string
@@ -25,7 +25,7 @@ export function FeedControls({
   controlsRef,
   showCompactTitle,
   pinned,
-  userIds,
+  userOptions,
   userId,
   onChangeUser,
   search,
@@ -33,10 +33,9 @@ export function FeedControls({
   onSearch,
   onChangeFilter,
 }: FeedControlsProps) {
-  const userOptions = [
-    { value: '', label: 'All users' },
-    ...userIds.map((id) => ({ value: String(id), label: `User ${id}` })),
-  ]
+  const userName = userOptions.find(
+    ({ value }) => value === String(userId),
+  )?.label
 
   return (
     <div
@@ -50,7 +49,7 @@ export function FeedControls({
       </span>
       <SearchField
         label="Search posts"
-        placeholder={getSearchPlaceholder(favoritesOnly, userId)}
+        placeholder={getSearchPlaceholder(favoritesOnly, userName)}
         value={search}
         onChange={onSearch}
       />
@@ -77,7 +76,7 @@ export function FeedControls({
         <Dropdown
           label="Filter by user"
           value={userId === null ? '' : String(userId)}
-          options={userOptions}
+          options={[{ value: '', label: 'All users' }, ...userOptions]}
           onChange={changeUser}
         />
       </div>
@@ -97,12 +96,15 @@ export function FeedControls({
   }
 }
 
-function getSearchPlaceholder(favoritesOnly: boolean, userId: number | null) {
-  if (userId === null) {
+function getSearchPlaceholder(
+  favoritesOnly: boolean,
+  userName: string | undefined,
+) {
+  if (!userName) {
     return favoritesOnly ? 'Search favorite posts…' : 'Search posts…'
   }
 
   return favoritesOnly
-    ? `Search favorite posts by User ${userId}…`
-    : `Search posts by User ${userId}…`
+    ? `Search favorite posts by ${userName}…`
+    : `Search posts by ${userName}…`
 }

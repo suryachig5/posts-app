@@ -3,9 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, expect, it, vi } from 'vitest'
 
-import { fetchComments, fetchIndividualPost, fetchPosts } from '../../api/posts'
+import {
+  fetchComments,
+  fetchIndividualPost,
+  fetchPostsByPage,
+  fetchUsers,
+} from '../../api/posts'
 import { useFeedFilter } from '../../store/feedFilter'
-import { firstComment, firstPost, secondPost } from '../../test/mockData'
+import {
+  firstComment,
+  firstPost,
+  mockUsers,
+  secondPost,
+} from '../../test/mockData'
 import { createQueryHarness } from '../../test/queryHarness'
 import { PostsPage } from '../PostsPage/PostsPage'
 import PostDetailsPage from './PostDetailsPage'
@@ -15,6 +25,7 @@ vi.mock('../../api/posts')
 beforeEach(() => {
   vi.resetAllMocks()
   useFeedFilter.setState({ userId: null, search: '', favoritesOnly: false })
+  vi.mocked(fetchUsers).mockResolvedValue(mockUsers)
   vi.mocked(fetchIndividualPost).mockResolvedValue(firstPost)
   vi.mocked(fetchComments).mockResolvedValue([firstComment])
 })
@@ -121,10 +132,12 @@ it('should show the post while comments are still loading', async () => {
 
 it('should open the feed filtered to the post author and allow clearing the filter', async () => {
   const user = userEvent.setup()
-  vi.mocked(fetchPosts).mockResolvedValue([
-    firstPost,
-    { ...secondPost, userId: 2 },
-  ])
+  vi.mocked(fetchUsers).mockResolvedValue(mockUsers)
+  vi.mocked(fetchPostsByPage).mockImplementation(async ({ userId }) => ({
+    posts:
+      userId === 1 ? [firstPost] : [firstPost, { ...secondPost, userId: 2 }],
+    nextPage: undefined,
+  }))
   useFeedFilter.setState({ search: 'unrelated', favoritesOnly: true })
   renderDetails()
 
@@ -136,8 +149,15 @@ it('should open the feed filtered to the post author and allow clearing the filt
   ).toBeTruthy()
   expect(screen.queryByRole('link', { name: secondPost.title })).toBeNull()
   await user.click(
-    screen.getByRole('button', { name: 'Filter by user: User 1' }),
+    screen.getByRole('button', { name: 'Filter by user: Leanne Graham' }),
   )
   await user.click(screen.getByRole('button', { name: 'All users' }))
-  expect(screen.getByRole('link', { name: secondPost.title })).toBeTruthy()
+  expect(
+    await screen.findByRole('link', { name: secondPost.title }),
+  ).toBeTruthy()
+})
+
+it('should display the author name on a direct detail visit', async () => {
+  renderDetails()
+  expect(await screen.findByText('Posted by Leanne Graham')).toBeTruthy()
 })
