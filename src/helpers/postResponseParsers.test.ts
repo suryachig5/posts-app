@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { firstComment, firstPost } from '../../test/mockData'
+import { firstComment, firstPost } from '../test/mockData'
 import {
   parseCommentsResponse,
   parseIndividualPostResponse,

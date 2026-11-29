@@ -10,8 +10,8 @@ import { useEffect } from 'react'
 import type { Comment, Post, PostsPageResponse } from '../api/posts'
 import { fetchComments, fetchIndividualPost } from '../api/posts'
 import { commentKeys, postKeys } from '../api/queryKeys'
+import { commentBatchOptions } from '../helpers/commentBatchOptions'
 import { useFavorites } from '../store/favorites'
-import { commentBatchOptions } from './useFeedComments'
 import { postsListOptions } from './usePostsList'
 
 /**

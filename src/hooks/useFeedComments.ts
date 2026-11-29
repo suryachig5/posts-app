@@ -1,22 +1,12 @@
-import { queryOptions, useQueries } from '@tanstack/react-query'
+import { useQueries } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import type { PostsPageResponse } from '../api/posts'
-import { fetchComments } from '../api/posts'
-import { commentKeys } from '../api/queryKeys'
 import { QUERY_STALE_TIME_MS } from '../constants/queryTimes'
+import { commentBatchOptions } from '../helpers/commentBatchOptions'
 import type { Favorite, SavedCommentCount } from '../store/favorites'
 import { useFavorites } from '../store/favorites'
 import { POSTS_PAGE_SIZE } from './usePostsList'
-
-/** Loads and caches the comments for an individual batch of posts. */
-export function commentBatchOptions(postIds: readonly number[]) {
-  return queryOptions({
-    queryKey: commentKeys.batch(postIds),
-    queryFn: ({ queryKey, signal }) =>
-      fetchComments({ postIds: queryKey[2], signal }),
-  })
-}
 
 interface FeedCommentsOptions {
   pages: PostsPageResponse[] | undefined

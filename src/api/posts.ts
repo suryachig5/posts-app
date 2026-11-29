@@ -6,8 +6,8 @@ import {
   parseCommentsResponse,
   parseIndividualPostResponse,
   parsePostsResponse,
-} from './helpers/postResponseParsers'
-import { parseUsersResponse } from './helpers/userResponseParsers'
+} from '../helpers/postResponseParsers'
+import { parseUsersResponse } from '../helpers/userResponseParsers'
 
 /** A post returned by the posts API. */
 export interface Post {

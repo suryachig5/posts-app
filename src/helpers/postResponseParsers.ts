@@ -1,4 +1,4 @@
-import type { Comment, Post } from '../posts'
+import type { Comment, Post } from '../api/posts'
 
 /** Validates the list of posts returned for the feed. */
 export function parsePostsResponse(data: unknown) {

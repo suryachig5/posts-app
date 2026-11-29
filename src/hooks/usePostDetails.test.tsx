@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { fetchComments, fetchIndividualPost, fetchPosts } from '../api/posts'
 import { postKeys } from '../api/queryKeys'
+import { commentBatchOptions } from '../helpers/commentBatchOptions'
 import {
   firstComment,
   firstPost,
@@ -10,7 +11,6 @@ import {
   secondPost,
 } from '../test/mockData'
 import { createQueryHarness } from '../test/queryHarness'
-import { commentBatchOptions } from './useFeedComments'
 import { usePostDetails } from './usePostDetails'
 import { postsListOptions } from './usePostsList'
 
