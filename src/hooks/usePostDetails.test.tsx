@@ -25,13 +25,15 @@ afterEach(() => {
 })
 
 describe('usePostDetails', () => {
-  it('should use the cached post page and comment batch without making another request', () => {
+  it('should reuse the cached post and the thread seeded by a completed batch', async () => {
     const { client, wrapper } = createQueryHarness()
     client.setQueryData(postKeys.paged('', null), {
       pages: [{ posts: [firstPost] }],
       pageParams: [1],
     })
-    client.setQueryData(batchOptions.queryKey, [firstComment, secondComment])
+    fetchCommentsMock.mockResolvedValueOnce([firstComment, secondComment])
+    await client.query(batchOptions)
+    fetchCommentsMock.mockClear()
     const { result } = renderHook(() => usePostDetails(1), { wrapper })
 
     expect(result.current.post.data).toEqual(firstPost)
@@ -78,20 +80,7 @@ describe('usePostDetails', () => {
     })
   })
 
-  it('should wait for a comment batch already in flight', async () => {
-    const { client, wrapper } = createQueryHarness()
-    fetchCommentsMock.mockResolvedValue([firstComment, secondComment])
-    const comments = client.query(batchOptions)
-    const { result } = renderHook(() => usePostDetails(1), { wrapper })
-    await comments
-    await waitFor(() =>
-      expect(result.current.comments.data).toEqual([firstComment]),
-    )
-    expect(result.current.post.data).toEqual(firstPost)
-    expect(fetchCommentsMock).toHaveBeenCalledTimes(1)
-  })
-
-  it('should fall back to a thread request if the pending comment batch fails', async () => {
+  it('should fetch the thread independently of a concurrent batch failure', async () => {
     const { client, wrapper } = createQueryHarness()
     fetchCommentsMock.mockRejectedValueOnce(
       new Error('Feed comments unavailable'),
